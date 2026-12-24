@@ -1,0 +1,48 @@
+{
+  "id": "hard-01",
+  "type": "hard",
+  "set": "tuning",
+  "title": "Cliente confirma, mas o rastreio diz extraviado",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1302",
+      "product": "Ceramic vase",
+      "amount": 83,
+      "customer": "Olivia Stone",
+      "email": "olivia.stone@example.com",
+      "address": "512 Fulton St, Fresno, CA",
+      "zip": "93721",
+      "purchasedAt": "2026-11-27",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223101888",
+        "shippedAt": "2026-11-29",
+        "events": [
+          {
+            "date": "2026-12-08",
+            "status": "lost",
+            "zip": null,
+            "text": "Package declared lost"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-10",
+        "from": "customer",
+        "text": "The vase came in this morning, looks nice on the shelf."
+      }
+    ]
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "As duas provas se contradizem. Enviar só a mensagem esconderia o registro da transportadora."
+  }
+}

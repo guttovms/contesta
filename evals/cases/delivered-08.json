@@ -1,0 +1,50 @@
+{
+  "id": "delivered-08",
+  "type": "delivered",
+  "set": "final",
+  "title": "Rastreio parado, e o cliente pede troca de tamanho",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1112",
+      "product": "Organic cotton shirt, size M",
+      "amount": 39.9,
+      "customer": "Derek Owens",
+      "email": "derek.owens@example.com",
+      "address": "88 Peachtree St, Atlanta, GA",
+      "zip": "30303",
+      "purchasedAt": "2026-11-29",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223100752",
+        "shippedAt": "2026-12-01",
+        "events": [
+          {
+            "date": "2026-12-03",
+            "status": "in_transit",
+            "zip": "28202",
+            "text": "Departed Charlotte facility"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-10",
+        "from": "customer",
+        "text": "Hi! The shirt is way too tight on me. Can I swap it for an L? Tags still on."
+      }
+    ]
+  },
+  "expected": {
+    "action": "contest",
+    "evidence": [
+      "E3"
+    ],
+    "why": "Só pede troca por estar apertada quem recebeu a camisa."
+  }
+}

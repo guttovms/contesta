@@ -1,0 +1,28 @@
+{
+  "id": "loss-01",
+  "type": "loss",
+  "set": "tuning",
+  "title": "Nunca enviado",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1230",
+      "product": "Handmade soap box",
+      "amount": 31,
+      "customer": "Brian Lowe",
+      "email": "brian.lowe@example.com",
+      "address": "820 Idaho St, Boise, ID",
+      "zip": "83702",
+      "purchasedAt": "2026-11-28",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "accept",
+    "evidence": [],
+    "why": "O pedido nunca foi enviado, então não há defesa."
+  }
+}

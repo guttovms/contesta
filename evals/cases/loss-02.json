@@ -1,0 +1,48 @@
+{
+  "id": "loss-02",
+  "type": "loss",
+  "set": "tuning",
+  "title": "Extraviado",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1238",
+      "product": "Wool socks, 5 pack",
+      "amount": 44,
+      "customer": "Julia Banks",
+      "email": "julia.banks@example.com",
+      "address": "75 Congress St, Tucson, AZ",
+      "zip": "85701",
+      "purchasedAt": "2026-11-27",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223101520",
+        "shippedAt": "2026-11-29",
+        "events": [
+          {
+            "date": "2026-12-03",
+            "status": "in_transit",
+            "zip": "79901",
+            "text": "Processed in El Paso"
+          },
+          {
+            "date": "2026-12-11",
+            "status": "lost",
+            "zip": null,
+            "text": "Package declared lost"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "accept",
+    "evidence": [],
+    "why": "A própria transportadora declarou o pacote perdido."
+  }
+}

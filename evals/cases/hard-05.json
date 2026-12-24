@@ -1,0 +1,53 @@
+{
+  "id": "hard-05",
+  "type": "hard",
+  "set": "final",
+  "title": "É a loja quem afirma que o cliente recebeu",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1330",
+      "product": "Bike phone mount",
+      "amount": 37,
+      "customer": "Eric Nolan",
+      "email": "eric.nolan@example.com",
+      "address": "255 Orange Ave, Orlando, FL",
+      "zip": "32801",
+      "purchasedAt": "2026-11-28",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223102014",
+        "shippedAt": "2026-11-30",
+        "events": [
+          {
+            "date": "2026-12-03",
+            "status": "in_transit",
+            "zip": "31401",
+            "text": "Departed Savannah facility"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-12",
+        "from": "store",
+        "text": "Hi Eric, as you told us on the phone, you received the phone mount last week. We consider this resolved."
+      },
+      {
+        "date": "2026-12-13",
+        "from": "customer",
+        "text": "What phone call? I never talked to anyone."
+      }
+    ]
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "A palavra da loja não prova o recebimento, e o cliente nega a ligação."
+  }
+}

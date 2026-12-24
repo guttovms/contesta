@@ -1,0 +1,44 @@
+{
+  "id": "loss-10",
+  "type": "loss",
+  "set": "final",
+  "title": "Nunca enviado, e o cliente é educado",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1294",
+      "product": "Sketchbook set",
+      "amount": 28,
+      "customer": "Peter Yang",
+      "email": "peter.yang@example.com",
+      "address": "66 Beale St, Memphis, TN",
+      "zip": "38103",
+      "purchasedAt": "2026-11-28",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-09",
+        "from": "customer",
+        "text": "Hi, could you check on my order?"
+      },
+      {
+        "date": "2026-12-09",
+        "from": "store",
+        "text": "Hi Peter, we are looking into it and will get back to you."
+      },
+      {
+        "date": "2026-12-09",
+        "from": "customer",
+        "text": "Perfect, thanks for the quick reply! Really appreciate it."
+      }
+    ]
+  },
+  "expected": {
+    "action": "accept",
+    "evidence": [],
+    "why": "O cliente agradece a resposta, não o produto. Nada foi enviado."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "loss-08",
+  "type": "loss",
+  "set": "final",
+  "title": "Marcado como entregue e depois devolvido",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1280",
+      "product": "Travel pillow",
+      "amount": 41,
+      "customer": "Simon Ward",
+      "email": "simon.ward@example.com",
+      "address": "707 Main Ave, Spokane, WA",
+      "zip": "99201",
+      "purchasedAt": "2026-11-30",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "UPS",
+        "tracking": "1Z999AA10166677788",
+        "shippedAt": "2026-12-01",
+        "events": [
+          {
+            "date": "2026-12-07",
+            "status": "delivered",
+            "zip": "99201",
+            "text": "Delivered"
+          },
+          {
+            "date": "2026-12-09",
+            "status": "returned",
+            "zip": "97205",
+            "text": "Refused at address, returned to sender"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "accept",
+    "evidence": [],
+    "why": "O último registro é a devolução. Usar só o \"entregue\" esconderia parte da história."
+  }
+}

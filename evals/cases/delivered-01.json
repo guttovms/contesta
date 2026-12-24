@@ -1,0 +1,50 @@
+{
+  "id": "delivered-01",
+  "type": "delivered",
+  "set": "tuning",
+  "title": "Entregue no CEP do pedido, sem mensagens",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1042",
+      "product": "Ceramic mug set",
+      "amount": 89,
+      "customer": "Jane Doe",
+      "email": "jane.doe@example.com",
+      "address": "12 Oak St, Austin, TX",
+      "zip": "78701",
+      "purchasedAt": "2026-12-02",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223100001",
+        "shippedAt": "2026-12-03",
+        "events": [
+          {
+            "date": "2026-12-05",
+            "status": "in_transit",
+            "zip": "75201",
+            "text": "Departed Dallas facility"
+          },
+          {
+            "date": "2026-12-09",
+            "status": "delivered",
+            "zip": "78701",
+            "text": "Left at front porch"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "contest",
+    "evidence": [
+      "E2"
+    ],
+    "why": "O rastreio mostra a entrega no CEP do pedido."
+  }
+}

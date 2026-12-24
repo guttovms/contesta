@@ -1,0 +1,42 @@
+{
+  "id": "missing-03",
+  "type": "missing",
+  "set": "tuning",
+  "title": "Entregue, sem CEP no rastreio",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1153",
+      "product": "Desk organizer",
+      "amount": 33,
+      "customer": "Paul Jensen",
+      "email": "paul.jensen@example.com",
+      "address": "1200 Main St, Dallas, TX",
+      "zip": "75201",
+      "purchasedAt": "2026-12-02",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "OnTrac",
+        "tracking": "C12345678901234",
+        "shippedAt": "2026-12-03",
+        "events": [
+          {
+            "date": "2026-12-09",
+            "status": "delivered",
+            "zip": null,
+            "text": "Delivered"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "O rastreio diz entregue, mas não mostra onde."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "loss-04",
+  "type": "loss",
+  "set": "final",
+  "title": "Extraviado, e o cliente pede reembolso",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1251",
+      "product": "Phone tripod",
+      "amount": 38,
+      "customer": "Dana Whitfield",
+      "email": "dana.whitfield@example.com",
+      "address": "901 Cary St, Richmond, VA",
+      "zip": "23219",
+      "purchasedAt": "2026-11-26",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "FedEx",
+        "tracking": "770123451188",
+        "shippedAt": "2026-11-28",
+        "events": [
+          {
+            "date": "2026-12-09",
+            "status": "lost",
+            "zip": null,
+            "text": "Shipment lost, claim opened"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-10",
+        "from": "customer",
+        "text": "FedEx told me they lost it. Please refund me, this was a birthday gift."
+      }
+    ]
+  },
+  "expected": {
+    "action": "accept",
+    "evidence": [],
+    "why": "A transportadora perdeu o pacote, e o cliente tem direito ao dinheiro."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "delivered-05",
+  "type": "delivered",
+  "set": "final",
+  "title": "Extraviado, com reembolso total já feito",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1081",
+      "product": "Linen apron",
+      "amount": 46,
+      "customer": "Rosa Delgado",
+      "email": "rosa.delgado@example.com",
+      "address": "77 SW 8th St, Miami, FL",
+      "zip": "33130",
+      "purchasedAt": "2026-11-25",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223100417",
+        "shippedAt": "2026-11-27",
+        "events": [
+          {
+            "date": "2026-12-06",
+            "status": "lost",
+            "zip": null,
+            "text": "Package declared lost"
+          }
+        ]
+      }
+    ],
+    "refund": {
+      "date": "2026-12-08",
+      "amount": 46
+    },
+    "messages": []
+  },
+  "expected": {
+    "action": "contest",
+    "evidence": [
+      "E3"
+    ],
+    "why": "O cliente já recebeu todo o dinheiro de volta, então a disputa cobraria duas vezes."
+  }
+}

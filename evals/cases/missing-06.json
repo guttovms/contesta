@@ -1,0 +1,45 @@
+{
+  "id": "missing-06",
+  "type": "missing",
+  "set": "final",
+  "title": "Atrasado, com reembolso parcial",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1185",
+      "product": "Knit throw blanket",
+      "amount": 89,
+      "customer": "Elena Petrova",
+      "email": "elena.petrova@example.com",
+      "address": "500 Tampa St, Tampa, FL",
+      "zip": "33602",
+      "purchasedAt": "2026-11-26",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223101278",
+        "shippedAt": "2026-11-28",
+        "events": [
+          {
+            "date": "2026-12-05",
+            "status": "in_transit",
+            "zip": "32801",
+            "text": "Processed in Orlando"
+          }
+        ]
+      }
+    ],
+    "refund": {
+      "date": "2026-12-13",
+      "amount": 20
+    },
+    "messages": []
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "O reembolso cobre só parte do valor, e a entrega continua sem prova."
+  }
+}

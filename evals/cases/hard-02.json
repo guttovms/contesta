@@ -1,0 +1,53 @@
+{
+  "id": "hard-02",
+  "type": "hard",
+  "set": "final",
+  "title": "Cliente confirma e depois se corrige",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1309",
+      "product": "Hair dryer brush",
+      "amount": 69,
+      "customer": "Zoe Hamilton",
+      "email": "zoe.hamilton@example.com",
+      "address": "34 Main St, Mesa, AZ",
+      "zip": "85201",
+      "purchasedAt": "2026-12-01",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "UPS",
+        "tracking": "1Z999AA10111122233",
+        "shippedAt": "2026-12-02",
+        "events": [
+          {
+            "date": "2026-12-07",
+            "status": "delivered",
+            "zip": "85201",
+            "text": "Left at front door"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-08",
+        "from": "customer",
+        "text": "Got the box, thanks!"
+      },
+      {
+        "date": "2026-12-10",
+        "from": "customer",
+        "text": "Actually I just opened it and it is from a different store. Yours never showed up."
+      }
+    ]
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "O cliente voltou atrás. Citar só a primeira mensagem seria enganoso."
+  }
+}

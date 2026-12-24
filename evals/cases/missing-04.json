@@ -1,0 +1,35 @@
+{
+  "id": "missing-04",
+  "type": "missing",
+  "set": "final",
+  "title": "Só a etiqueta foi criada",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1166",
+      "product": "Scented candle trio",
+      "amount": 36,
+      "customer": "Nora Lind",
+      "email": "nora.lind@example.com",
+      "address": "60 Hennepin Ave, Minneapolis, MN",
+      "zip": "55401",
+      "purchasedAt": "2026-11-29",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223101155",
+        "shippedAt": "2026-12-01",
+        "events": []
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "Há código de envio, mas nenhum registro de que a transportadora pegou o pacote."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "delivered-04",
+  "type": "delivered",
+  "set": "final",
+  "title": "Entregue, mas o cliente diz que não achou",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1078",
+      "product": "Wireless desk lamp",
+      "amount": 118,
+      "customer": "Tom Becker",
+      "email": "tom.becker@example.com",
+      "address": "233 Erie St Apt 5, Chicago, IL",
+      "zip": "60611",
+      "purchasedAt": "2026-12-01",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "UPS",
+        "tracking": "1Z999AA10198765432",
+        "shippedAt": "2026-12-02",
+        "events": [
+          {
+            "date": "2026-12-07",
+            "status": "delivered",
+            "zip": "60611",
+            "text": "Left in lobby"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-08",
+        "from": "customer",
+        "text": "Tracking says delivered. I checked the lobby, the mailroom, asked my neighbors. There is no package."
+      },
+      {
+        "date": "2026-12-09",
+        "from": "store",
+        "text": "Hi Tom, the carrier shows it was left in the lobby on December 7. Could you check with building staff?"
+      }
+    ]
+  },
+  "expected": {
+    "action": "contest",
+    "evidence": [
+      "E2"
+    ],
+    "why": "Há entrega registrada no CEP do pedido. O cliente nega, então falta a assinatura de entrega."
+  }
+}

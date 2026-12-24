@@ -1,0 +1,57 @@
+{
+  "id": "delivered-07",
+  "type": "delivered",
+  "set": "final",
+  "title": "Primeiro envio extraviado, segundo entregue",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1104",
+      "product": "Canvas backpack",
+      "amount": 134,
+      "customer": "Leo Fischer",
+      "email": "leo.fischer@example.com",
+      "address": "640 Yamhill St, Portland, OR",
+      "zip": "97205",
+      "purchasedAt": "2026-11-20",
+      "promisedBy": "2026-12-08"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223100688",
+        "shippedAt": "2026-11-21",
+        "events": [
+          {
+            "date": "2026-11-30",
+            "status": "lost",
+            "zip": null,
+            "text": "Package declared lost"
+          }
+        ]
+      },
+      {
+        "carrier": "FedEx",
+        "tracking": "770123450011",
+        "shippedAt": "2026-12-01",
+        "events": [
+          {
+            "date": "2026-12-05",
+            "status": "delivered",
+            "zip": "97205",
+            "text": "Handed to resident"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "contest",
+    "evidence": [
+      "E3"
+    ],
+    "why": "O reenvio foi entregue no CEP do pedido."
+  }
+}

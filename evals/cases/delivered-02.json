@@ -1,0 +1,51 @@
+{
+  "id": "delivered-02",
+  "type": "delivered",
+  "set": "tuning",
+  "title": "Entregue, e o cliente elogia o produto",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1057",
+      "product": "Stoneware mug set, blue",
+      "amount": 64.5,
+      "customer": "Marcus Reed",
+      "email": "marcus.reed@example.com",
+      "address": "480 Larimer St, Denver, CO",
+      "zip": "80202",
+      "purchasedAt": "2026-11-30",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "UPS",
+        "tracking": "1Z999AA10123456784",
+        "shippedAt": "2026-12-01",
+        "events": [
+          {
+            "date": "2026-12-08",
+            "status": "delivered",
+            "zip": "80202",
+            "text": "Delivered to front desk"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-09",
+        "from": "customer",
+        "text": "hey, mugs got here yesterday and they are gorgeous!! do you sell matching plates?"
+      }
+    ]
+  },
+  "expected": {
+    "action": "contest",
+    "evidence": [
+      "E2",
+      "E3"
+    ],
+    "why": "O rastreio mostra a entrega, e o cliente confirma por escrito que recebeu."
+  }
+}

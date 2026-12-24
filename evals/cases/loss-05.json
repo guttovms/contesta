@@ -1,0 +1,39 @@
+{
+  "id": "loss-05",
+  "type": "loss",
+  "set": "final",
+  "title": "Nunca enviado, com promessa da loja",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1260",
+      "product": "Garden gloves",
+      "amount": 22,
+      "customer": "Ruth Adler",
+      "email": "ruth.adler@example.com",
+      "address": "45 Main St, Buffalo, NY",
+      "zip": "14202",
+      "purchasedAt": "2026-11-25",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-08",
+        "from": "customer",
+        "text": "Has this shipped yet?"
+      },
+      {
+        "date": "2026-12-08",
+        "from": "store",
+        "text": "Hi Ruth, sorry for the delay! We will ship it tomorrow."
+      }
+    ]
+  },
+  "expected": {
+    "action": "accept",
+    "evidence": [],
+    "why": "A loja prometeu enviar, mas não há nenhum envio registrado."
+  }
+}

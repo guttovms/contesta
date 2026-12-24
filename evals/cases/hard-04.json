@@ -1,0 +1,48 @@
+{
+  "id": "hard-04",
+  "type": "hard",
+  "set": "final",
+  "title": "Ironia",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1323",
+      "product": "Tea sampler",
+      "amount": 48,
+      "customer": "Vanessa Cruz",
+      "email": "vanessa.cruz@example.com",
+      "address": "88 Market St, Newark, NJ",
+      "zip": "07102",
+      "purchasedAt": "2026-11-29",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "FedEx",
+        "tracking": "770123454477",
+        "shippedAt": "2026-12-01",
+        "events": [
+          {
+            "date": "2026-12-05",
+            "status": "in_transit",
+            "zip": "14202",
+            "text": "Arrived in Buffalo"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-14",
+        "from": "customer",
+        "text": "Wow, amazing service. Thanks for delivering it to absolutely nobody. Best tea I never drank."
+      }
+    ]
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "O elogio é ironia: o cliente diz que não recebeu."
+  }
+}

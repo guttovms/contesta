@@ -1,0 +1,55 @@
+{
+  "id": "hard-03",
+  "type": "hard",
+  "set": "final",
+  "title": "Cliente nega e, dias depois, confirma",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1316",
+      "product": "Cork coasters",
+      "amount": 24,
+      "customer": "Miles Turner",
+      "email": "miles.turner@example.com",
+      "address": "1300 Euclid Ave, Cleveland, OH",
+      "zip": "44113",
+      "purchasedAt": "2026-11-30",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223101932",
+        "shippedAt": "2026-12-01",
+        "events": [
+          {
+            "date": "2026-12-04",
+            "status": "in_transit",
+            "zip": "15222",
+            "text": "Departed Pittsburgh facility"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-11",
+        "from": "customer",
+        "text": "Still no coasters. Not happy."
+      },
+      {
+        "date": "2026-12-14",
+        "from": "customer",
+        "text": "ok they finally showed up today. all good"
+      }
+    ]
+  },
+  "expected": {
+    "action": "contest",
+    "evidence": [
+      "E4"
+    ],
+    "why": "Vale a última mensagem: o produto chegou."
+  }
+}

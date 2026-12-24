@@ -1,0 +1,42 @@
+{
+  "id": "loss-03",
+  "type": "loss",
+  "set": "final",
+  "title": "Devolvido à loja",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1244",
+      "product": "Board game, strategy",
+      "amount": 52,
+      "customer": "Kevin Marsh",
+      "email": "kevin.marsh@example.com",
+      "address": "22 State St, Madison, WI",
+      "zip": "53703",
+      "purchasedAt": "2026-11-28",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "UPS",
+        "tracking": "1Z999AA10144455566",
+        "shippedAt": "2026-11-30",
+        "events": [
+          {
+            "date": "2026-12-10",
+            "status": "returned",
+            "zip": "07102",
+            "text": "Returned to sender"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "accept",
+    "evidence": [],
+    "why": "O pacote voltou para a loja, então o cliente não recebeu."
+  }
+}

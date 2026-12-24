@@ -1,0 +1,42 @@
+{
+  "id": "missing-02",
+  "type": "missing",
+  "set": "tuning",
+  "title": "Entregue em outro CEP",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1149",
+      "product": "Yoga mat",
+      "amount": 55,
+      "customer": "Alicia Torres",
+      "email": "alicia.torres@example.com",
+      "address": "700 Broadway, San Diego, CA",
+      "zip": "92101",
+      "purchasedAt": "2026-12-01",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "UPS",
+        "tracking": "1Z999AA10133344455",
+        "shippedAt": "2026-12-02",
+        "events": [
+          {
+            "date": "2026-12-08",
+            "status": "delivered",
+            "zip": "93721",
+            "text": "Left at front door"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "A entrega foi em Fresno, e o pedido era para San Diego. Falta prova de entrega no endereço certo."
+  }
+}

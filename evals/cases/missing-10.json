@@ -1,0 +1,48 @@
+{
+  "id": "missing-10",
+  "type": "missing",
+  "set": "final",
+  "title": "Entregue em outro CEP, e o cliente quer o dinheiro",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1222",
+      "product": "Bluetooth speaker",
+      "amount": 99,
+      "customer": "Tara Quinn",
+      "email": "tara.quinn@example.com",
+      "address": "1500 Farnam St, Omaha, NE",
+      "zip": "68102",
+      "purchasedAt": "2026-12-01",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "FedEx",
+        "tracking": "770123457745",
+        "shippedAt": "2026-12-02",
+        "events": [
+          {
+            "date": "2026-12-06",
+            "status": "delivered",
+            "zip": "74103",
+            "text": "Signed by: receptionist"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-10",
+        "from": "customer",
+        "text": "That is not my address and I don't have a receptionist. Just give me my money back please."
+      }
+    ]
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "Alguém assinou em outra cidade. A assinatura não prova que o cliente recebeu."
+  }
+}
