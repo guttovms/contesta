@@ -13,10 +13,10 @@ async function readFacts(input: DisputeInput, evidence: Evidence[], llm: Llm): P
   return keepRealFacts(facts.map((f) => ({ kind: f.kind, evidenceId: f.evidence_id, quote: f.quote })), evidence);
 }
 
-async function check(claim: Claim, evidence: Evidence[], llm: Llm): Promise<CheckedClaim> {
+async function check(today: string, claim: Claim, evidence: Evidence[], llm: Llm): Promise<CheckedClaim> {
   const problem = checkClaim(claim, evidence);
   if (problem) return { ...claim, status: 'blocked_by_code', reason: problem };
-  const { supported, reason } = await llm(judgeSchema, judgeMessages(claim, evidence));
+  const { supported, reason } = await llm(judgeSchema, judgeMessages(today, claim, evidence));
   return supported ? { ...claim, status: 'ok', reason: null } : { ...claim, status: 'blocked_by_llm', reason };
 }
 
@@ -26,10 +26,10 @@ export async function analyze(input: DisputeInput, llm: Llm): Promise<Analysis> 
   const recommendation = recommend(input, evidence, facts);
   if (recommendation.action !== 'contest') return { evidence, facts, recommendation, claims: [] };
 
-  const defense = await llm(defenseSchema, defenseMessages(evidence, recommendation));
+  const defense = await llm(defenseSchema, defenseMessages(input.today, evidence, recommendation));
   const claims: CheckedClaim[] = [];
   for (const { text, citations } of defense.claims) {
-    claims.push(await check({ text, citations: citations.map((c) => ({ evidenceId: c.evidence_id, quote: c.quote })) }, evidence, llm));
+    claims.push(await check(input.today, { text, citations: citations.map((c) => ({ evidenceId: c.evidence_id, quote: c.quote })) }, evidence, llm));
   }
   return { evidence, facts, recommendation, claims };
 }
