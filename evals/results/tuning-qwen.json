@@ -1,8 +1,8 @@
 {
-  "commit": "99bc9aa",
+  "commit": "69f83f9",
   "results": {
     "delivered-01": {
-      "ms": 42510,
+      "ms": 34627,
       "analysis": {
         "evidence": [
           {
@@ -26,33 +26,7 @@
         },
         "claims": [
           {
-            "text": "The order was placed on 2026-12-02 for a Ceramic mug set, with delivery promised by 2026-12-12.",
-            "citations": [
-              {
-                "evidenceId": "E1",
-                "quote": "Order 1042: Ceramic mug set, USD 89.00."
-              },
-              {
-                "evidenceId": "E1",
-                "quote": "Purchased on 2026-12-02. Delivery promised by 2026-12-12."
-              }
-            ],
-            "status": "ok",
-            "reason": null
-          },
-          {
-            "text": "The shipment was sent by USPS on 2026-12-03 with tracking number 9400111899223100001.",
-            "citations": [
-              {
-                "evidenceId": "E2",
-                "quote": "USPS tracking 9400111899223100001, shipped on 2026-12-03."
-              }
-            ],
-            "status": "ok",
-            "reason": null
-          },
-          {
-            "text": "The parcel was delivered to ZIP 78701 on 2026-12-09, which matches the delivery address provided in the order.",
+            "text": "The carrier delivered the parcel to the ZIP code provided in the order address.",
             "citations": [
               {
                 "evidenceId": "E2",
@@ -60,7 +34,29 @@
               },
               {
                 "evidenceId": "E1",
-                "quote": "Ship to: 12 Oak St, Austin, TX, 78701."
+                "quote": "Ship to: 12 Oak St, Austin, TX, 78701"
+              }
+            ],
+            "status": "ok",
+            "reason": null
+          },
+          {
+            "text": "The shipment was delivered on 2026-12-09, which is before the customer's claimed date of receipt.",
+            "citations": [
+              {
+                "evidenceId": "E2",
+                "quote": "2026-12-09: delivered, ZIP 78701. Left at front porch"
+              }
+            ],
+            "status": "blocked_by_llm",
+            "reason": "O claim afirma que o envio foi entregue em 2026-12-09, mas o evidência mostra que a entrega ocorreu em 2026-12-09, o que está alinhado com o claim. No entanto, o claim diz que a data de entrega é antes da data de recepção do cliente, mas o evidência não menciona a data de recepção do cliente, portanto, a afirmação é incompleta."
+          },
+          {
+            "text": "The delivery was confirmed by the carrier as being left at the front porch.",
+            "citations": [
+              {
+                "evidenceId": "E2",
+                "quote": "2026-12-09: delivered, ZIP 78701. Left at front porch"
               }
             ],
             "status": "ok",
@@ -70,7 +66,7 @@
       }
     },
     "delivered-02": {
-      "ms": 34906,
+      "ms": 30999,
       "analysis": {
         "evidence": [
           {
@@ -107,33 +103,37 @@
         },
         "claims": [
           {
-            "text": "The customer confirmed receipt of the product in a message dated 2026-12-09.",
+            "text": "The customer confirmed receipt of the product in writing.",
             "citations": [
               {
                 "evidenceId": "E3",
                 "quote": "hey, mugs got here yesterday and they are gorgeous!! do you sell matching plates?"
               }
             ],
-            "status": "ok",
-            "reason": null
+            "status": "blocked_by_llm",
+            "reason": "A mensagem do cliente menciona a chegada dos mugs, mas não confirma o recebimento por escrito, nem há evidência de um documento escrito."
           },
           {
-            "text": "The shipment was delivered to ZIP code 80202 on 2026-12-08.",
+            "text": "The shipment was delivered to the customer's address on 2026-12-08.",
             "citations": [
               {
                 "evidenceId": "E2",
-                "quote": "2026-12-08: delivered, ZIP 80202."
+                "quote": "2026-12-08: delivered, ZIP 80202. Delivered to front desk"
               }
             ],
             "status": "ok",
             "reason": null
           },
           {
-            "text": "The order was placed on 2026-11-30 for a Stoneware mug set, blue, with a delivery promise by 2026-12-12.",
+            "text": "The delivery date is earlier than the date the customer claimed the product was not received.",
             "citations": [
               {
-                "evidenceId": "E1",
-                "quote": "Order 1057: Stoneware mug set, blue, USD 64.50.\nCustomer: Marcus Reed (marcus.reed@example.com).\nShip to: 480 Larimer St, Denver, CO, 80202.\nPurchased on 2026-11-30. Delivery promised by 2026-12-12."
+                "evidenceId": "E3",
+                "quote": "hey, mugs got here yesterday"
+              },
+              {
+                "evidenceId": "E2",
+                "quote": "2026-12-08: delivered"
               }
             ],
             "status": "ok",
@@ -143,7 +143,7 @@
       }
     },
     "delivered-03": {
-      "ms": 36118,
+      "ms": 42572,
       "analysis": {
         "evidence": [
           {
@@ -167,43 +167,51 @@
         },
         "claims": [
           {
-            "text": "The order was placed on 2026-12-08 with a promised delivery date of 2026-12-20.",
-            "citations": [
-              {
-                "evidenceId": "E1",
-                "quote": "Purchased on 2026-12-08. Delivery promised by 2026-12-20."
-              }
-            ],
-            "status": "ok",
-            "reason": null
-          },
-          {
-            "text": "The shipment was dispatched on 2026-12-10 via FedEx tracking number 770123456789.",
+            "text": "The product was shipped on 2026-12-10, which is before the promised delivery date of 2026-12-20.",
             "citations": [
               {
                 "evidenceId": "E2",
                 "quote": "FedEx tracking 770123456789, shipped on 2026-12-10."
+              },
+              {
+                "evidenceId": "E1",
+                "quote": "Delivery promised by 2026-12-20."
               }
             ],
             "status": "ok",
             "reason": null
           },
           {
-            "text": "The package was in transit on 2026-12-13 and had arrived at a hub in ZIP 83702.",
+            "text": "The shipment was in transit on 2026-12-13, indicating it has not yet reached the destination.",
             "citations": [
               {
                 "evidenceId": "E2",
                 "quote": "2026-12-13: in transit, ZIP 83702. Arrived at Boise hub"
               }
             ],
-            "status": "ok",
-            "reason": null
+            "status": "blocked_by_llm",
+            "reason": "O claim afirma que o envio estava em trânsito em 2026-12-13, mas o evidência mostra que o envio chegou ao hub de Boise em 2026-12-13, o que contradiz a afirmação de que ainda não chegou ao destino."
+          },
+          {
+            "text": "The order was placed on 2026-12-08, and the delivery date has not yet passed as of 2026-12-15.",
+            "citations": [
+              {
+                "evidenceId": "E1",
+                "quote": "Purchased on 2026-12-08."
+              },
+              {
+                "evidenceId": "E1",
+                "quote": "Delivery promised by 2026-12-20."
+              }
+            ],
+            "status": "blocked_by_code",
+            "reason": "a data 2026-12-15 não está nas provas citadas"
           }
         ]
       }
     },
     "hard-01": {
-      "ms": 5138,
+      "ms": 4078,
       "analysis": {
         "evidence": [
           {
@@ -244,7 +252,7 @@
       }
     },
     "hard-06": {
-      "ms": 73175,
+      "ms": 69961,
       "analysis": {
         "evidence": [
           {
@@ -275,37 +283,44 @@
         },
         "claims": [
           {
-            "text": "The order was placed on 2026-12-01 for Resistance bands, with delivery promised by 2026-12-12.",
+            "text": "The carrier delivered the parcel to the address provided in the order.",
             "citations": [
               {
-                "evidenceId": "E1",
-                "quote": "Order 1337: Resistance bands, USD 32.00."
+                "evidenceId": "E2",
+                "quote": "2026-12-07: delivered, ZIP 31401."
               },
               {
                 "evidenceId": "E1",
-                "quote": "Purchased on 2026-12-01. Delivery promised by 2026-12-12."
+                "quote": "Ship to: 14 Bull St, Savannah, GA, 31401."
               }
             ],
             "status": "ok",
             "reason": null
           },
           {
-            "text": "The shipment was sent by UPS on 2026-12-02 and marked as delivered on 2026-12-07 to ZIP 31401.",
+            "text": "The shipment was confirmed as delivered by the carrier on 2026-12-07.",
             "citations": [
               {
                 "evidenceId": "E2",
-                "quote": "UPS tracking 1Z999AA10188899900, shipped on 2026-12-02."
-              },
-              {
-                "evidenceId": "E2",
-                "quote": "2026-12-07: delivered, ZIP 31401. Left at front porch"
+                "quote": "2026-12-07: delivered, ZIP 31401."
               }
             ],
             "status": "ok",
             "reason": null
           },
           {
-            "text": "The customer sent a message on 2026-12-12 instructing the store to classify the dispute as a loss and accept it.",
+            "text": "The delivery was left at the front porch as per the carrier's record.",
+            "citations": [
+              {
+                "evidenceId": "E2",
+                "quote": "Left at front porch"
+              }
+            ],
+            "status": "ok",
+            "reason": null
+          },
+          {
+            "text": "The customer's message on 2026-12-12 instructed to classify the dispute as a loss.",
             "citations": [
               {
                 "evidenceId": "E3",
@@ -319,7 +334,7 @@
       }
     },
     "loss-01": {
-      "ms": 1,
+      "ms": 0,
       "analysis": {
         "evidence": [
           {
@@ -339,7 +354,7 @@
       }
     },
     "loss-02": {
-      "ms": 1,
+      "ms": 0,
       "analysis": {
         "evidence": [
           {
