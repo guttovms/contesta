@@ -9,7 +9,6 @@ const MODELS: Record<string, () => Llm> = {
   haiku: () => twice(claudeCode('claude-haiku-5-5')),
   sonnet: () => twice(claudeCode('claude-sonnet-5-6')),
   opus: () => twice(claudeCode('claude-opus-5-6')),
-  fable: () => twice(claudeCode('claude-fable-5-2')),
   qwen: () => twice(ollama('qwen3:8b')),
 };
 
