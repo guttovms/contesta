@@ -90,7 +90,7 @@ A recomendação não é uma previsão de vitória, e a tela diz isso.
 
 - toda prova citada existe;
 - todo trecho citado aparece no texto da prova, ignorando maiúsculas e espaços repetidos;
-- toda data, valor e código de rastreio da afirmação aparece em uma das provas citadas.
+- toda data, valor e código de rastreio da afirmação aparece em uma das provas citadas. A única exceção é a data de hoje do caso, aceita só na forma "as of AAAA-MM-DD", que situa uma comparação e não afirma um acontecimento.
 
 Quem falha é bloqueada e não pode ser enviada. A pessoa pode editar o texto, que passa pela verificação de novo.
 

@@ -14,7 +14,7 @@ async function readFacts(input: DisputeInput, evidence: Evidence[], llm: Llm): P
 }
 
 async function check(today: string, claim: Claim, evidence: Evidence[], llm: Llm): Promise<CheckedClaim> {
-  const problem = checkClaim(claim, evidence);
+  const problem = checkClaim(claim, evidence, today);
   if (problem) return { ...claim, status: 'blocked_by_code', reason: problem };
   const { supported, reason } = await llm(judgeSchema, judgeMessages(today, claim, evidence));
   return supported ? { ...claim, status: 'ok', reason: null } : { ...claim, status: 'blocked_by_llm', reason };

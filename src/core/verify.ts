@@ -24,7 +24,7 @@ const amounts = (text: string) =>
 
 const codes = (text: string) => (text.match(/\b[A-Z0-9]{8,}\b/gi) ?? []).filter((c) => (c.match(/\d/g) ?? []).length >= 6).map((c) => c.toUpperCase());
 
-export function checkClaim(claim: Claim, evidence: Evidence[]): string | null {
+export function checkClaim(claim: Claim, evidence: Evidence[], today: string): string | null {
   if (!claim.citations.length) return 'não cita nenhuma prova';
   const cited: Evidence[] = [];
   for (const { evidenceId, quote } of claim.citations) {
@@ -35,7 +35,8 @@ export function checkClaim(claim: Claim, evidence: Evidence[]): string | null {
   }
   const source = cited.map((e) => `${e.date}\n${e.text}`).join('\n');
   const known = dates(source);
-  const date = dates(claim.text).find((d) => !known.some((k) => k === d || k.endsWith(`-${d}`)));
+  const text = claim.text.replace(new RegExp(`\\bas of (?:today,? )?${today}\\b`, 'gi'), '');
+  const date = dates(text).find((d) => !known.some((k) => k === d || k.endsWith(`-${d}`)));
   if (date) return `a data ${date} não está nas provas citadas`;
   const amount = amounts(claim.text).find((a) => !amounts(source).includes(a));
   if (amount !== undefined) return `o valor ${amount} não está nas provas citadas`;

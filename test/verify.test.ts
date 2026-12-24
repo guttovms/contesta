@@ -13,7 +13,7 @@ const evidence = buildEvidence(
   }),
 );
 const check = (text: string, ...citations: [string, string][]) =>
-  checkClaim({ text, citations: citations.map(([evidenceId, quote]) => ({ evidenceId, quote })) }, evidence);
+  checkClaim({ text, citations: citations.map(([evidenceId, quote]) => ({ evidenceId, quote })) }, evidence, '2026-12-15');
 
 const DELIVERY: [string, string] = ['E2', 'delivered, ZIP 78701'];
 
@@ -26,6 +26,8 @@ describe('checkClaim', () => {
     ['USPS tracking 9400111899223100001 shows delivery.', DELIVERY],
     ['The order cost $89.', ['E1', 'Ceramic mug set, USD 89.00']],
     ['On December 10 the customer confirmed receipt.', ['E3', "got it, thanks! it's lovely"]],
+    ['The promised date has not passed as of 2026-12-15.', DELIVERY],
+    ['The promised date has not passed as of TODAY, 2026-12-15.', DELIVERY],
   ] as [string, [string, string]][])('accepts %j', (text, citation) => {
     expect(check(text, citation)).toBeNull();
   });
@@ -37,6 +39,9 @@ describe('checkClaim', () => {
     ['It arrived.', [['E2', ' ']], 'o trecho " " não está na prova E2'],
     ['Delivered on December 8, 2026.', [DELIVERY], 'a data 2026-12-08 não está nas provas citadas'],
     ['Delivered on Dec 8.', [DELIVERY], 'a data 12-08 não está nas provas citadas'],
+    ['Delivered on 2026-12-15.', [DELIVERY], 'a data 2026-12-15 não está nas provas citadas'],
+    ['Delivered on 2026-12-15, as of 2026-12-15.', [DELIVERY], 'a data 2026-12-15 não está nas provas citadas'],
+    ['The promised date has not passed as of 2026-12-14.', [DELIVERY], 'a data 2026-12-14 não está nas provas citadas'],
     ['The customer paid $98.', [['E1', 'Ceramic mug set']], 'o valor 98 não está nas provas citadas'],
     ['Tracking 9400111899223100002 shows delivery.', [DELIVERY], 'o código 9400111899223100002 não está nas provas citadas'],
   ] as [string, [string, string][], string][])('blocks %j', (text, citations, reason) => {
