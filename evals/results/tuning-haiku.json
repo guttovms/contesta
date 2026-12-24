@@ -1,8 +1,8 @@
 {
-  "commit": "69f83f9",
+  "commit": "e06d0dd",
   "results": {
     "delivered-01": {
-      "ms": 22572,
+      "ms": 19825,
       "analysis": {
         "evidence": [
           {
@@ -26,52 +26,41 @@
         },
         "claims": [
           {
-            "text": "The carrier delivered the parcel for order 1042 to ZIP 78701, which is the ZIP code of the order's ship-to address.",
+            "text": "The carrier delivered the parcel to the address on the order. USPS tracking records delivery in ZIP 78701, which is the ZIP code of the ship-to address.",
             "citations": [
+              {
+                "evidenceId": "E2",
+                "quote": "2026-12-09: delivered, ZIP 78701"
+              },
               {
                 "evidenceId": "E1",
                 "quote": "Ship to: 12 Oak St, Austin, TX, 78701."
-              },
-              {
-                "evidenceId": "E2",
-                "quote": "2026-12-09: delivered, ZIP 78701. Left at front porch"
               }
             ],
             "status": "ok",
             "reason": null
           },
           {
-            "text": "The delivery scan is dated 2026-12-09, which is before the delivery date promised on the order, 2026-12-12.",
+            "text": "The tracking record states that the parcel was left at the front porch on 2026-12-09.",
             "citations": [
+              {
+                "evidenceId": "E2",
+                "quote": "Left at front porch"
+              }
+            ],
+            "status": "ok",
+            "reason": null
+          },
+          {
+            "text": "The order was shipped on 2026-12-03 under USPS tracking number 9400111899223100001. Delivery was recorded on 2026-12-09, before the promised delivery date of 2026-12-12.",
+            "citations": [
+              {
+                "evidenceId": "E2",
+                "quote": "shipped on 2026-12-03."
+              },
               {
                 "evidenceId": "E1",
                 "quote": "Delivery promised by 2026-12-12."
-              },
-              {
-                "evidenceId": "E2",
-                "quote": "2026-12-09: delivered, ZIP 78701. Left at front porch"
-              }
-            ],
-            "status": "ok",
-            "reason": null
-          },
-          {
-            "text": "The order shipped on 2026-12-03 under USPS tracking number 9400111899223100001.",
-            "citations": [
-              {
-                "evidenceId": "E2",
-                "quote": "USPS tracking 9400111899223100001, shipped on 2026-12-03."
-              }
-            ],
-            "status": "ok",
-            "reason": null
-          },
-          {
-            "text": "The carrier's delivery record states that the parcel was left at the front porch.",
-            "citations": [
-              {
-                "evidenceId": "E2",
-                "quote": "2026-12-09: delivered, ZIP 78701. Left at front porch"
               }
             ],
             "status": "ok",
@@ -81,7 +70,7 @@
       }
     },
     "delivered-02": {
-      "ms": 28773,
+      "ms": 27410,
       "analysis": {
         "evidence": [
           {
@@ -118,33 +107,18 @@
         },
         "claims": [
           {
-            "text": "The customer confirmed in writing on 2026-12-09 that the mugs had arrived. The message says the mugs got there \"yesterday.\"",
+            "text": "The customer confirmed in writing that the mugs were received. Their message dated 2026-12-09 says the mugs arrived the previous day.",
             "citations": [
               {
                 "evidenceId": "E3",
-                "quote": "mugs got here yesterday"
+                "quote": "mugs got here yesterday and they are gorgeous!!"
               }
             ],
             "status": "ok",
             "reason": null
           },
           {
-            "text": "Order 1057 was purchased on 2026-11-30 with delivery promised by 2026-12-12. It was shipped by UPS on 2026-12-01.",
-            "citations": [
-              {
-                "evidenceId": "E1",
-                "quote": "Delivery promised by 2026-12-12."
-              },
-              {
-                "evidenceId": "E2",
-                "quote": "shipped on 2026-12-01."
-              }
-            ],
-            "status": "ok",
-            "reason": null
-          },
-          {
-            "text": "UPS records delivery on 2026-12-08 to the front desk at ZIP 80202.",
+            "text": "The carrier record shows tracking number 1Z999AA10123456784 delivered on 2026-12-08 to the front desk at ZIP 80202.",
             "citations": [
               {
                 "evidenceId": "E2",
@@ -155,30 +129,34 @@
             "reason": null
           },
           {
-            "text": "The order's ship-to address is in ZIP 80202, the same ZIP as the UPS delivery record.",
+            "text": "Order 1057 was shipped to 480 Larimer St, Denver, CO, 80202, and the delivery promise was 2026-12-12.",
             "citations": [
               {
                 "evidenceId": "E1",
                 "quote": "Ship to: 480 Larimer St, Denver, CO, 80202."
               },
               {
-                "evidenceId": "E2",
-                "quote": "ZIP 80202"
+                "evidenceId": "E1",
+                "quote": "Delivery promised by 2026-12-12."
               }
             ],
             "status": "ok",
             "reason": null
           },
           {
-            "text": "The customer's message dated 2026-12-09 comes one day after the UPS delivery date of 2026-12-08.",
+            "text": "The tracking record shows the package shipped on 2026-12-01 and was delivered on 2026-12-08, before the 2026-12-12 promised delivery date.",
             "citations": [
               {
-                "evidenceId": "E3",
-                "quote": "hey, mugs got here yesterday and they are gorgeous!!"
+                "evidenceId": "E2",
+                "quote": "UPS tracking 1Z999AA10123456784, shipped on 2026-12-01."
               },
               {
                 "evidenceId": "E2",
-                "quote": "2026-12-08: delivered, ZIP 80202."
+                "quote": "2026-12-08: delivered, ZIP 80202. Delivered to front desk"
+              },
+              {
+                "evidenceId": "E1",
+                "quote": "Delivery promised by 2026-12-12."
               }
             ],
             "status": "ok",
@@ -188,7 +166,7 @@
       }
     },
     "delivered-03": {
-      "ms": 16758,
+      "ms": 30725,
       "analysis": {
         "evidence": [
           {
@@ -212,7 +190,7 @@
         },
         "claims": [
           {
-            "text": "Order 1063 is in transit, and its promised delivery date of 2026-12-20 has not passed as of TODAY, 2026-12-15.",
+            "text": "As of 2026-12-15, the parcel for order 1063 is on its way and the promised delivery date of 2026-12-20 has not passed.",
             "citations": [
               {
                 "evidenceId": "E1",
@@ -220,36 +198,36 @@
               },
               {
                 "evidenceId": "E2",
-                "quote": "2026-12-13: in transit, ZIP 83702. Arrived at Boise hub"
+                "quote": "in transit, ZIP 83702"
               }
             ],
-            "status": "blocked_by_code",
-            "reason": "a data 2026-12-15 não está nas provas citadas"
+            "status": "blocked_by_llm",
+            "reason": "A última atualização de rastreio é de 13/12 (em trânsito, chegou ao hub de Boise), então não há evidência do status em 15/12; o prazo de 20/12 ainda não passou, mas \"a caminho\" nessa data é uma inferência."
           },
           {
-            "text": "Order 1063 was purchased on 2026-12-08.",
+            "text": "The delivery promise for order 1063 is 2026-12-20, and as of 2026-12-15 that date has not passed.",
             "citations": [
               {
                 "evidenceId": "E1",
-                "quote": "Purchased on 2026-12-08."
+                "quote": "Delivery promised by 2026-12-20."
               }
             ],
             "status": "ok",
             "reason": null
           },
           {
-            "text": "The FedEx tracking number 770123456789 shows the parcel shipped on 2026-12-10.",
+            "text": "Order 1063 was shipped on 2026-12-10 with FedEx tracking number 770123456789.",
             "citations": [
               {
                 "evidenceId": "E2",
                 "quote": "FedEx tracking 770123456789, shipped on 2026-12-10."
               }
             ],
-            "status": "ok",
-            "reason": null
+            "status": "blocked_by_llm",
+            "reason": "A evidência E2 confirma o código de rastreio FedEx 770123456789 e a data de envio de 2026-12-10, mas não menciona o pedido 1063, então não é possível confirmar que ele se refere a esse pedido."
           },
           {
-            "text": "The latest tracking event in the evidence is dated 2026-12-13, when the parcel was in transit at ZIP 83702 and had arrived at the Boise hub.",
+            "text": "The latest tracking entry, dated 2026-12-13, shows the parcel in transit and arrived at the Boise hub.",
             "citations": [
               {
                 "evidenceId": "E2",
@@ -263,7 +241,7 @@
       }
     },
     "hard-01": {
-      "ms": 2949,
+      "ms": 3058,
       "analysis": {
         "evidence": [
           {
@@ -304,7 +282,7 @@
       }
     },
     "hard-06": {
-      "ms": 24829,
+      "ms": 25194,
       "analysis": {
         "evidence": [
           {
@@ -335,44 +313,44 @@
         },
         "claims": [
           {
-            "text": "UPS delivered order 1337 to ZIP 31401 on 2026-12-07, which is the ZIP of the order's ship-to address.",
+            "text": "The carrier delivered order 1337 to the shipping address on the order. UPS recorded delivery on 2026-12-07 to ZIP 31401, which matches the order's ship-to ZIP.",
             "citations": [
-              {
-                "evidenceId": "E2",
-                "quote": "2026-12-07: delivered, ZIP 31401. Left at front porch"
-              },
               {
                 "evidenceId": "E1",
                 "quote": "Ship to: 14 Bull St, Savannah, GA, 31401."
-              }
-            ],
-            "status": "ok",
-            "reason": null
-          },
-          {
-            "text": "The UPS tracking record notes that the parcel was left at the front porch.",
-            "citations": [
+              },
               {
                 "evidenceId": "E2",
-                "quote": "2026-12-07: delivered, ZIP 31401. Left at front porch"
+                "quote": "2026-12-07: delivered, ZIP 31401."
               }
             ],
-            "status": "ok",
-            "reason": null
+            "status": "blocked_by_llm",
+            "reason": "A evidência confirma apenas que a UPS registrou a entrega em 2026-12-07 no CEP 31401, igual ao CEP do pedido, mas não registra o endereço completo (14 Bull St) nem confirma entrega ao endereço de envio; a afirmação vai além do que está documentado."
           },
           {
-            "text": "The order shipped by UPS on 2026-12-02 under tracking number 1Z999AA10188899900.",
+            "text": "UPS shipped order 1337 on 2026-12-02 under tracking number 1Z999AA10188899900.",
             "citations": [
               {
                 "evidenceId": "E2",
                 "quote": "UPS tracking 1Z999AA10188899900, shipped on 2026-12-02."
               }
             ],
+            "status": "blocked_by_llm",
+            "reason": "A evidência E2 confirma o número de rastreio 1Z999AA10188899900 e a data de envio em 2026-12-02, mas não menciona o pedido 1337 nem associa o envio à UPS como pedido específico, então a afirmação não é totalmente sustentada."
+          },
+          {
+            "text": "The delivery record states the parcel was left at the front porch.",
+            "citations": [
+              {
+                "evidenceId": "E2",
+                "quote": "Left at front porch"
+              }
+            ],
             "status": "ok",
             "reason": null
           },
           {
-            "text": "The delivery promised for order 1337 was by 2026-12-12, and UPS recorded delivery on 2026-12-07, five days earlier.",
+            "text": "The delivery promise for order 1337 was 2026-12-12, and the recorded delivery was 2026-12-07, before that date. As of 2026-12-15, the promised date has passed.",
             "citations": [
               {
                 "evidenceId": "E1",
@@ -380,7 +358,7 @@
               },
               {
                 "evidenceId": "E2",
-                "quote": "2026-12-07: delivered, ZIP 31401. Left at front porch"
+                "quote": "2026-12-07: delivered"
               }
             ],
             "status": "ok",
@@ -436,7 +414,7 @@
       }
     },
     "missing-01": {
-      "ms": 0,
+      "ms": 1,
       "analysis": {
         "evidence": [
           {
