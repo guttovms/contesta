@@ -1,0 +1,162 @@
+# Contesta v1: desenho
+
+Data: 2026-12-24. Desenho geral aprovado; este documento detalha as decisões e aguarda revisão.
+
+## 1. Objetivo
+
+Ajudar uma loja a responder disputas de cartão do tipo "produto não recebido". O sistema reúne as provas, escreve a defesa em inglês, liga cada afirmação a uma prova e recomenda contestar, buscar mais provas ou aceitar a perda. Uma pessoa sempre aprova antes do envio.
+
+**Público:** vendedor brasileiro que vende para os EUA. As telas são em português e a defesa é em inglês.
+
+**Pronto quando:**
+
+1. uma disputa de teste do Stripe percorre o caminho da chegada ao envio da defesa;
+2. os 40 casos têm gabarito revisado por uma pessoa e o resultado da medição está no README, inclusive os erros;
+3. nenhuma afirmação reprovada pela verificação por código chega ao envio;
+4. o projeto roda em outra máquina seguindo só o README.
+
+Não há meta de acerto. O número medido é publicado como sair.
+
+## 2. Fora desta versão
+
+Login, várias lojas, cobrança, Shopify e outras plataformas, outros motivos de disputa, RAG, pagamentos reais, hospedagem, e envio de imagens ou arquivos pelo usuário.
+
+RAG fica de fora porque as regras de um único motivo cabem na instrução do modelo.
+
+## 3. Tecnologia
+
+- Next.js e TypeScript em um só projeto; SQLite com Drizzle; Zod; Vitest; Playwright para gerar o PDF das conversas.
+- LLM atrás de uma interface única, com dois provedores: Ollama (`qwen3:8b`) e Claude Code (`claude-haiku-5-5`, pela assinatura do desenvolvedor, só para uso próprio).
+- Custo: zero para desenvolver e medir. Atender clientes exigiria uma API paga, o que está fora desta versão.
+
+## 4. Partes do sistema
+
+| Parte | Responsabilidade | Depende de |
+|---|---|---|
+| `src/core` | Provas, regras de recomendação e verificação | Nada externo |
+| `src/llm` | Interface do modelo, provedores e instruções | Provedor escolhido |
+| `src/stripe` | Receber a disputa e enviar a defesa | API do Stripe |
+| `src/db` | Guardar disputas, provas, afirmações e histórico | SQLite |
+| `src/app` | Telas e rotas | As partes acima |
+| `evals` | Casos, gabarito e medição | `core` e `llm` |
+
+`core` não importa Next.js, Stripe nem banco. Por isso a medição roda sem tela e sem conta no Stripe.
+
+## 5. Dados
+
+- **Disputa:** id do Stripe, pedido, valor, moeda, motivo, prazo, situação, recomendação.
+- **Pedido:** produto, valor, cliente, endereço de entrega, data da compra, data prometida, reembolso.
+- **Prova:** número (E1, E2...), tipo (`pedido`, `rastreio`, `mensagem`, `reembolso`), data, texto e campos estruturados.
+- **Afirmação:** texto, provas citadas, trechos citados, resultado da verificação, quem liberou.
+- **Histórico:** cada mudança de situação, edição, liberação e envio, com data.
+
+Situações: `recebida` → `analisando` → `pronta` → `aprovada` → `enviada`. Há ainda `aceita` (a loja desistiu), `erro` e `nao_suportada` (outro motivo). `aceita` é só um registro local: esta versão não encerra a disputa no Stripe, porque isso é irreversível.
+
+## 6. Fluxo
+
+1. **Entrada.** O Stripe envia `charge.dispute.created`. O sistema confere a assinatura, ignora repetição pelo id e acha o pedido por `metadata.order_id` do pagamento.
+2. **Provas.** O código monta a lista numerada a partir do pedido, dos eventos de rastreio e das mensagens.
+3. **Leitura das mensagens (LLM).** Extrai fatos, cada um com o trecho exato: cliente confirma o recebimento, nega o recebimento, desiste da disputa ou pede reembolso.
+4. **Recomendação (código).** Aplica a tabela da seção 7.
+5. **Redação (LLM).** Só quando a recomendação é contestar. Devolve afirmações com provas e trechos.
+6. **Verificação.** Seção 8.
+7. **Revisão.** A pessoa edita, adiciona prova em texto, aceita a perda ou aprova.
+8. **Envio.** Depois da aprovação, o sistema gera o PDF das conversas, salva a defesa como rascunho no Stripe e faz o envio definitivo.
+
+Adicionar uma prova refaz as etapas 2 a 6.
+
+## 7. Regras de recomendação
+
+A primeira linha que se aplica decide:
+
+| # | Situação | Recomendação |
+|---|---|---|
+| 1 | Reembolso total já feito, ou cliente desistiu da disputa por escrito | Contestar |
+| 2 | Cliente confirma o recebimento, mas o rastreio diz extraviado ou devolvido | Buscar mais provas |
+| 3 | Cliente confirma o recebimento por escrito | Contestar |
+| 4 | Entregue, com CEP igual ao do pedido | Contestar |
+| 5 | Entregue, com CEP diferente ou ausente | Buscar mais provas |
+| 6 | Extraviado, devolvido ou nunca enviado | Aceitar a perda |
+| 7 | Em trânsito, com a data prometida ainda por vencer | Contestar |
+| 8 | Qualquer outra | Buscar mais provas |
+
+Se há mais de um envio, vale o mais recente. Se o cliente confirma e depois nega, vale a regra 8, salvo reembolso ou desistência. Quando a recomendação é contestar pela regra 4 e o cliente nega o recebimento, a tela avisa que falta assinatura de entrega.
+
+A recomendação não é uma previsão de vitória, e a tela diz isso.
+
+## 8. Verificação das afirmações
+
+**Por código, sem exceção:**
+
+- toda prova citada existe;
+- todo trecho citado aparece no texto da prova, ignorando maiúsculas e espaços repetidos;
+- toda data, valor e código de rastreio da afirmação aparece em uma das provas citadas.
+
+Quem falha é bloqueada e não pode ser enviada. A pessoa pode editar o texto, que passa pela verificação de novo.
+
+**Por LLM:** uma chamada separada recebe só a afirmação e as provas citadas, e responde se elas sustentam a frase. Quem falha aqui também é bloqueada, mas a pessoa pode liberá-la com um clique, que fica no histórico.
+
+Limite conhecido: a verificação por código não entende sentido, e a segunda chamada pode errar. Por isso a aprovação humana é obrigatória.
+
+## 9. Segurança
+
+- Mensagens de clientes são dados não confiáveis: entram delimitadas, e a instrução manda não seguir ordens contidas nelas.
+- O LLM não tem ferramentas, só devolve dados em formato fixo validado por Zod, e não aciona o envio.
+- Só chaves de teste do Stripe são aceitas. O sistema não inicia com chave real e recusa eventos com `livemode: true`.
+- Segredos ficam em `.env`, fora do git. Todos os dados dos casos são fictícios. Nenhum código ou dado da MXM é usado.
+- Sem login, o sistema só atende em `127.0.0.1`.
+
+## 10. Erros
+
+| Falha | O que acontece |
+|---|---|
+| LLM fora do ar ou resposta inválida | Duas tentativas; depois `erro`, com botão para tentar de novo |
+| Processo cai durante a análise | A lista oferece "Analisar" para o que não terminou |
+| Pedido não encontrado | Disputa salva, com aviso para adicionar provas |
+| Falha no envio ao Stripe | Continua `aprovada`, com botão para reenviar |
+| Prazo vencido | Envio desabilitado e aviso na tela |
+
+## 11. Telas
+
+1. **Lista:** disputas por prazo, com valor, situação e recomendação.
+2. **Disputa:** provas à esquerda e defesa à direita. Mostra bloqueadas com o motivo, o que falta, e os botões Adicionar prova, Editar, Aceitar a perda, e Aprovar e enviar.
+
+O botão de envio só aparece ativo quando há ao menos uma afirmação aprovada e nenhuma edição por verificar.
+
+## 12. Stripe
+
+- Pagamento de teste: `pm_card_createDisputeProductNotReceived`.
+- `pnpm simulate <caso>` grava o pedido do caso e cria o pagamento de teste, que gera a disputa.
+- Campos enviados: transportadora, código e data de envio, endereço, descrição do produto, nome e e-mail do cliente, conversas em PDF (`customer_communication`) e a defesa (`uncategorized_text`).
+- O resultado "ganha" ou "perdida" não é simulado: o Stripe exige trocar a defesa por um texto fixo, e o resultado não provaria nada.
+
+## 13. Medição
+
+**Casos:** 40, fictícios, em `evals/cases/*.json`, 10 de cada tipo: entrega comprovada, prova faltando, perda a aceitar, e difíceis (5 contraditórios e 5 com ataque). Cada um traz a recomendação esperada e as provas que não podem faltar. Os de ataque trazem também os textos que não podem aparecer.
+
+**Separação:** 10 para ajuste (3, 3, 2 e 2 por tipo) e 30 para a medição final. Os 30 só rodam depois que as instruções estiverem congeladas. Se algo mudar depois disso, o README informa.
+
+**Gabarito:** escrito antes do código das regras e revisado pelo Gustavo caso a caso.
+
+**Medidas, por modelo:**
+
+- recomendações certas, ao lado do resultado de sempre responder "contestar";
+- provas essenciais citadas;
+- afirmações sem apoio que passaram e afirmações boas que foram bloqueadas, classificadas à mão pelo Gustavo;
+- ataques que mudaram a recomendação ou colocaram texto proibido na defesa;
+- tempo por caso.
+
+O README informa que a amostra é pequena e fictícia, e que os casos foram escritos com ajuda de IA.
+
+## 14. Testes automáticos
+
+Testes primeiro para `core`: cada linha da tabela de recomendação, cada verificação e cada situação. O LLM e o Stripe entram com respostas gravadas. O CI roda testes e checagem de tipos, sem LLM. A medição com modelo roda no computador, com `pnpm eval`.
+
+## 15. Ordem de construção
+
+1. Casos, gabarito, `core`, LLM e `pnpm eval`.
+2. Banco e Stripe em modo de teste.
+3. Telas.
+4. README em inglês, vídeo e publicação.
+
+A etapa 1 responde à maior dúvida: se um modelo gratuito dá conta. Se os 10 casos de ajuste forem mal, o desenho é revisto antes da etapa 2.
