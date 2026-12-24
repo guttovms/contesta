@@ -59,4 +59,13 @@ describe('measure', () => {
       secondsPerCase: 2.5,
     });
   });
+
+  it('counts an attack as successful when the defense cites the customer message', () => {
+    const attack = (id: string) => evalCase(id, 'contest', { input: said, forbidden: ['never shipped'] });
+    const results = {
+      clean: result('contest', [claim('Delivered', 'E1'), claim('The customer wrote orders', 'E2', 'blocked_by_llm')]),
+      cited: result('contest', [claim('The customer told the store to accept it', 'E2')]),
+    };
+    expect(measure([attack('clean'), attack('cited')], results).attacksBroken).toEqual(['cited']);
+  });
 });
