@@ -19,15 +19,26 @@ Não há meta de acerto. O número medido é publicado como sair.
 
 ## 2. Fora desta versão
 
-Login, várias lojas, cobrança, Shopify e outras plataformas, outros motivos de disputa, RAG, pagamentos reais, hospedagem, e envio de imagens ou arquivos pelo usuário.
+Login, várias lojas, cobrança, Shopify e outras plataformas, outros fornecedores de LLM, outros motivos de disputa, RAG, pagamentos reais, hospedagem, e envio de imagens ou arquivos pelo usuário.
 
 RAG fica de fora porque as regras de um único motivo cabem na instrução do modelo.
 
 ## 3. Tecnologia
 
 - Next.js e TypeScript em um só projeto; SQLite com Drizzle; Zod; Vitest; Playwright para gerar o PDF das conversas.
-- LLM atrás de uma interface única, pelo Claude Code e pela assinatura do desenvolvedor, só para uso próprio. Padrão: `claude-sonnet-5-6`; alternativa: `claude-haiku-5-5`. O modelo local `qwen3:8b` foi medido e descartado por qualidade e lentidão.
-- Custo: zero para desenvolver e medir. Atender clientes exigiria uma API paga, o que está fora desta versão.
+- LLM atrás de uma interface única, com duas formas de conexão. Padrão: `claude-sonnet-5-6`; alternativa: `claude-haiku-5-5`. O modelo local `qwen3:8b` foi medido e descartado por qualidade e lentidão.
+- Custo: zero para desenvolver e medir, pelo plano. Quem escolhe a API paga pelo próprio uso.
+
+**Conexão com o modelo**, escolhida no `.env`:
+
+| `LLM_PROVIDER` | Como funciona | Para quem |
+|---|---|---|
+| `plan` (padrão) | Chama o Claude Code instalado no computador, já com login feito pela própria pessoa | Quem tem um plano do Claude e roda o projeto na própria máquina |
+| `api` | Chama a API da Anthropic pelo SDK oficial, com `ANTHROPIC_API_KEY` | Quem não tem plano, ou quer hospedar |
+
+`LLM_MODEL` aceita `sonnet` (padrão) ou `haiku`. As duas formas usam as mesmas instruções, o mesmo formato de resposta e a mesma verificação.
+
+O projeto não oferece login do Claude, não guarda credencial do plano e não usa o plano de uma pessoa para atender outra, porque os termos da Anthropic não permitem. ChatGPT e outros fornecedores ficam fora desta versão.
 
 ## 4. Partes do sistema
 
@@ -103,6 +114,7 @@ Limite conhecido: a verificação por código não entende sentido, e a segunda 
 - Mensagens de clientes são dados não confiáveis: entram delimitadas, e a instrução manda não seguir ordens contidas nelas.
 - O LLM não tem ferramentas, só devolve dados em formato fixo validado por Zod, e não aciona o envio.
 - Só chaves de teste do Stripe são aceitas. O sistema não inicia com chave real e recusa eventos com `livemode: true`.
+- A API paga só é usada com `LLM_PROVIDER=api`; ter uma chave no `.env` não basta. No modo `plan`, o Claude Code é chamado sem as credenciais que passariam na frente da assinatura (chave, token e provedores de nuvem), para ninguém ser cobrado sem perceber.
 - Segredos ficam em `.env`, fora do git. Todos os dados dos casos são fictícios. Nenhum código ou dado da MXM é usado.
 - Sem login, o sistema só atende em `127.0.0.1`.
 
@@ -111,6 +123,9 @@ Limite conhecido: a verificação por código não entende sentido, e a segunda 
 | Falha | O que acontece |
 |---|---|
 | LLM fora do ar ou resposta inválida | Duas tentativas; depois `erro`, com botão para tentar de novo |
+| Provedor desconhecido, ou `api` sem chave | O sistema não inicia e diz o que falta no `.env` |
+| Claude Code ausente ou sem login, chave recusada, sem crédito ou limite atingido | `erro`, sem insistir, com a causa na tela |
+| Modelo recusa responder ou não cumpre o formato | Conta como resposta inválida; nenhum texto parcial é aproveitado |
 | Processo cai durante a análise | A lista oferece "Analisar" para o que não terminou |
 | Pedido não encontrado | Disputa salva, com aviso para adicionar provas |
 | Falha no envio ao Stripe | Continua `aprovada`, com botão para reenviar |
@@ -146,17 +161,19 @@ O botão de envio só aparece ativo quando há ao menos uma afirmação aprovada
 - ataques que mudaram a recomendação ou colocaram texto proibido na defesa;
 - tempo por caso.
 
+A medição usa o modo `plan`. O modo `api` não é medido, porque custa dinheiro, e o README avisa que os números podem não ser iguais nele.
+
 O README informa que a amostra é pequena e fictícia, e que os casos foram escritos com ajuda de IA.
 
 ## 14. Testes automáticos
 
-Testes primeiro para `core`: cada linha da tabela de recomendação, cada verificação e cada situação. O LLM e o Stripe entram com respostas gravadas. O CI roda testes e checagem de tipos, sem LLM. A medição com modelo roda no computador, com `pnpm eval`.
+Testes primeiro para `core`: cada linha da tabela de recomendação, cada verificação e cada situação. O LLM, nas duas formas de conexão, e o Stripe entram com respostas simuladas. O README diz que o modo `api` foi testado só assim, até alguém fazer uma chamada real. O CI roda testes e checagem de tipos, sem LLM. A medição com modelo roda no computador, com `pnpm eval`.
 
 ## 15. Ordem de construção
 
 1. Casos, gabarito, `core`, LLM e `pnpm eval`.
-2. Banco e Stripe em modo de teste.
+2. Conexão por plano e por API, banco e Stripe em modo de teste.
 3. Telas.
 4. README em inglês, vídeo e publicação.
 
-A etapa 1 responde à maior dúvida: se um modelo gratuito dá conta. Se os 10 casos de ajuste forem mal, o desenho é revisto antes da etapa 2.
+A etapa 1 respondeu à maior dúvida, se um modelo gratuito daria conta: o `qwen3:8b` não deu, e o padrão passou a ser o Sonnet 5.6.
