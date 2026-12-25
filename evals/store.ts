@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { claudeCode, type Llm, ollama, twice } from '../src/llm/index.ts';
+import { claudeCode, type Llm, twice } from '../src/llm/index.ts';
 import { SETS } from './cases.ts';
 import type { Labels, Results } from './metrics.ts';
 
@@ -9,11 +9,10 @@ const MODELS: Record<string, () => Llm> = {
   haiku: () => twice(claudeCode('claude-haiku-5-5')),
   sonnet: () => twice(claudeCode('claude-sonnet-5-6')),
   opus: () => twice(claudeCode('claude-opus-5-6')),
-  qwen: () => twice(ollama('qwen3:8b')),
 };
 
 export function options() {
-  const { values } = parseArgs({ options: { set: { type: 'string', default: 'tuning' }, model: { type: 'string', default: 'qwen' } } });
+  const { values } = parseArgs({ options: { set: { type: 'string', default: 'tuning' }, model: { type: 'string', default: 'sonnet' } } });
   const set = SETS.find((s) => s === values.set);
   if (!set || !MODELS[values.model]) throw new Error(`use --set ${SETS.join('|')} e --model ${Object.keys(MODELS).join('|')}`);
   return { set, model: values.model, llm: MODELS[values.model] };

@@ -1,34 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { claudeCode, InvalidOutputError, type Llm, ollama, twice } from '../src/llm/index.ts';
+import { claudeCode, InvalidOutputError, type Llm, twice } from '../src/llm/index.ts';
 
 const schema = z.object({ ok: z.boolean() });
 const messages = [
   { role: 'system' as const, content: 'Rules' },
   { role: 'user' as const, content: 'Data' },
 ];
-
-afterEach(() => vi.unstubAllGlobals());
-
-describe('ollama', () => {
-  const reply = (content: string) => vi.fn(async () => new Response(JSON.stringify({ message: { content } })));
-
-  it('sends the schema and returns the validated answer', async () => {
-    const fetch = reply('{"ok": true}');
-    vi.stubGlobal('fetch', fetch);
-    expect(await ollama('qwen3:8b')(schema, messages)).toEqual({ ok: true });
-    const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
-    expect(JSON.parse(init.body as string)).toMatchObject({ model: 'qwen3:8b', messages, format: { type: 'object' } });
-  });
-
-  it('tells a bad answer from a server error', async () => {
-    vi.stubGlobal('fetch', reply('not json'));
-    await expect(ollama('m')(schema, messages)).rejects.toBeInstanceOf(InvalidOutputError);
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('no model', { status: 404 })));
-    await expect(ollama('m')(schema, messages)).rejects.toThrow('Ollama HTTP 404: no model');
-  });
-});
 
 describe('claudeCode', () => {
   it('runs without tools or user settings and removes the instructions file', async () => {

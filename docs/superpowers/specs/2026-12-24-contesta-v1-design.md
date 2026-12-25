@@ -26,7 +26,7 @@ RAG fica de fora porque as regras de um único motivo cabem na instrução do mo
 ## 3. Tecnologia
 
 - Next.js e TypeScript em um só projeto; SQLite com Drizzle; Zod; Vitest; Playwright para gerar o PDF das conversas.
-- LLM atrás de uma interface única, com dois provedores: Ollama (`qwen3:8b`) e Claude Code (`claude-haiku-5-5`, pela assinatura do desenvolvedor, só para uso próprio).
+- LLM atrás de uma interface única, pelo Claude Code e pela assinatura do desenvolvedor, só para uso próprio. Padrão: `claude-sonnet-5-6`; alternativa: `claude-haiku-5-5`. O modelo local `qwen3:8b` foi medido e descartado por qualidade e lentidão.
 - Custo: zero para desenvolver e medir. Atender clientes exigiria uma API paga, o que está fora desta versão.
 
 ## 4. Partes do sistema

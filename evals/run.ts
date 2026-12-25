@@ -11,17 +11,17 @@ const { set, model, llm: createLlm } = options();
 const files = store(set, model);
 const run = files.run();
 const commit = git('log', '-1', '--format=%h', '--', 'src', 'evals/cases');
+const cases = loadCases().filter((c) => c.set === set);
+const pending = cases.filter((c) => !run.results[c.id]);
 
-if (set === 'final') {
+if (set === 'final' && pending.length) {
   if (git('status', '--porcelain', '--', 'src', 'evals/cases')) throw new Error('faça o commit de src e evals/cases antes da medição final');
   if (run.commit && run.commit !== commit) throw new Error(`a medição final começou no commit ${run.commit}, e o código mudou para ${commit}`);
 }
 run.commit = commit;
 
 const llm = createLlm();
-const cases = loadCases().filter((c) => c.set === set);
-for (const c of cases) {
-  if (run.results[c.id]) continue;
+for (const c of pending) {
   const start = Date.now();
   try {
     const analysis = await analyze(c.input, llm);

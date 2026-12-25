@@ -25,27 +25,6 @@ const json = (text: string): unknown => {
   }
 };
 
-export function ollama(model: string, host = 'http://127.0.0.1:11434'): Llm {
-  return async (schema, messages) => {
-    const res = await fetch(`${host}/api/chat`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        messages,
-        format: z.toJSONSchema(schema),
-        stream: false,
-        think: false,
-        options: { temperature: 0, num_ctx: 8192 },
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!res.ok) throw new Error(`Ollama HTTP ${res.status}: ${await res.text()}`);
-    const { message } = (await res.json()) as { message: { content: string } };
-    return parse(schema, json(message.content));
-  };
-}
-
 export type Runner = (args: string[], input: string) => Promise<string>;
 
 const runClaude: Runner = (args, input) =>
