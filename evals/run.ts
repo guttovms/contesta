@@ -35,4 +35,4 @@ for (const c of pending) {
   console.log(`${c.id}  esperado ${c.expected.action}, veio ${analysis ? `${analysis.recommendation.action} (regra ${analysis.recommendation.rule})` : error}`);
 }
 
-console.log(measure(cases, run.results, files.labels()));
+console.log(measure(cases, run.results));

@@ -14,7 +14,7 @@
 
 ## Antes de começar
 
-- Trabalhar em `~/dev/contesta`, na branch `feat/disputes-and-stripe`, criada a partir de `feat/evaluation-core`. Assim, a classificação das frases, que ainda falta na etapa 1, não atrasa esta. A etapa 1 entra em `main` primeiro.
+- Trabalhar em `~/dev/contesta`, na branch `feat/disputes-and-stripe`, criada a partir de `feat/evaluation-core`. A etapa 1 entra em `main` primeiro.
 - O repositório ainda não está no GitHub. A junção com `main` é local e só com o OK do Gustavo.
 - O e-mail do git nesta pasta já é o privado do GitHub. Não mudar.
 - Terminar cada mensagem de commit com a linha `Co-Authored-By` indicada na sessão.
@@ -77,8 +77,7 @@ cd ~/dev/contesta && git checkout feat/evaluation-core && git checkout -b feat/d
     "simulate": "tsx scripts/simulate.ts",
     "dispute": "tsx scripts/dispute.ts",
     "eval": "tsx evals/run.ts",
-    "eval:cases": "tsx evals/review.ts",
-    "eval:label": "tsx evals/label.ts"
+    "eval:cases": "tsx evals/review.ts"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

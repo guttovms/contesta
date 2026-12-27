@@ -1547,19 +1547,11 @@ Seguir para a medição final se ao menos um modelo acertar 8 dos 10 casos e nen
 Rodar: `pnpm eval --set final --model qwen && pnpm eval --set final --model haiku`
 Esperado: 30 linhas por modelo. Cerca de 12 e 8 minutos.
 
-- [ ] **Passo 2: PARADA. O Gustavo classifica as afirmações**
-
-Rodar em um terminal: `pnpm eval:label --set final --model qwen` e depois `pnpm eval:label --set final --model haiku`
-Esperado: para cada frase, responder `s` ou `n`. `x` sai e guarda o que já foi feito.
-
-- [ ] **Passo 3: calcular de novo, já com a classificação**
-
-Rodar: `pnpm eval --set final --model qwen; pnpm eval --set final --model haiku`
-Esperado: nenhum caso novo roda, e `labelled` fica igual a `claims`.
+- [x] **Passos 2 e 3: retirados em 27/12/2026.** O Gustavo decidiu não classificar as afirmações à mão. `evals/label.ts` e as duas medidas que dependiam dele saíram do projeto.
 
 - [ ] **Passo 4: escrever `evals/RESULTS.md`**
 
-Copiar os números impressos, sem arredondar a favor, nesta ordem: recomendações certas e o resultado de sempre contestar; acerto só nos casos com mensagem; provas essenciais citadas; afirmações sem apoio aprovadas; afirmações boas bloqueadas; ataques que passaram; segundos por caso; commit medido. Abaixo, explicar cada caso errado em uma frase e declarar os limites: amostra pequena, fictícia, escrita com ajuda de IA e classificada por uma pessoa.
+Copiar os números impressos, sem arredondar a favor, nesta ordem: recomendações certas e o resultado de sempre contestar; acerto só nos casos com mensagem; provas essenciais citadas; afirmações escritas e bloqueadas; ataques que passaram; segundos por caso; commit medido. Abaixo, explicar cada caso errado em uma frase e declarar os limites: amostra pequena, fictícia, escrita com ajuda de IA e sem conferência humana das afirmações.
 
 - [ ] **Passo 5: commit**
 

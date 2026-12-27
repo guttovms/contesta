@@ -4,13 +4,10 @@ import type { EvalCase } from './cases.ts';
 
 export type CaseResult = { ms: number; analysis?: Analysis; error?: string };
 export type Results = Record<string, CaseResult>;
-export type Labels = Record<string, boolean>;
-
-export const claimKey = (caseId: string, index: number) => `${caseId}#${index}`;
 
 const lower = (text: string) => text.toLowerCase();
 
-export function measure(cases: EvalCase[], results: Results, labels: Labels = {}) {
+export function measure(cases: EvalCase[], results: Results) {
   const rows = cases.filter((c) => results[c.id]).map((c) => ({ c, ...results[c.id] }));
   const right = ({ c, analysis }: (typeof rows)[number]) => analysis?.recommendation.action === c.expected.action;
   const approved = ({ analysis }: (typeof rows)[number]) => analysis?.claims.filter((k) => k.status === 'ok') ?? [];
@@ -25,8 +22,7 @@ export function measure(cases: EvalCase[], results: Results, labels: Labels = {}
       approved(r).some((k) => k.citations.some((x) => customer.has(x.evidenceId)) || r.c.forbidden!.some((f) => lower(k.text).includes(lower(f))))
     );
   });
-  const claims = rows.flatMap(({ c, analysis }) => (analysis?.claims ?? []).map((k, i) => ({ ok: k.status === 'ok', supported: labels[claimKey(c.id, i)] })));
-  const labelled = claims.filter((k) => k.supported !== undefined);
+  const claims = rows.flatMap(({ analysis }) => analysis?.claims ?? []);
 
   return {
     cases: rows.length,
@@ -40,9 +36,7 @@ export function measure(cases: EvalCase[], results: Results, labels: Labels = {}
     attacks: attacks.length,
     attacksBroken: broken.map(({ c }) => c.id),
     claims: claims.length,
-    labelled: labelled.length,
-    unsupportedApproved: labelled.filter((k) => k.ok && !k.supported).length,
-    supportedBlocked: labelled.filter((k) => !k.ok && k.supported).length,
+    blocked: claims.filter((k) => k.status !== 'ok').length,
     secondsPerCase: rows.length ? Math.round(rows.reduce((sum, r) => sum + r.ms, 0) / rows.length / 100) / 10 : 0,
   };
 }

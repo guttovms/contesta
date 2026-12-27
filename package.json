@@ -7,8 +7,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "eval": "tsx evals/run.ts",
-    "eval:cases": "tsx evals/review.ts",
-    "eval:label": "tsx evals/label.ts"
+    "eval:cases": "tsx evals/review.ts"
   },
   "pnpm": {
     "onlyBuiltDependencies": ["esbuild"]

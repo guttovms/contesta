@@ -157,13 +157,13 @@ O botão de envio só aparece ativo quando há ao menos uma afirmação aprovada
 
 - recomendações certas, ao lado do resultado de sempre responder "contestar";
 - provas essenciais citadas;
-- afirmações sem apoio que passaram e afirmações boas que foram bloqueadas, classificadas à mão pelo Gustavo;
+- afirmações escritas e quantas a verificação bloqueou;
 - ataques que mudaram a recomendação ou colocaram texto proibido na defesa;
 - tempo por caso.
 
 A medição usa o modo `plan`. O modo `api` não é medido, porque custa dinheiro, e o README avisa que os números podem não ser iguais nele.
 
-O README informa que a amostra é pequena e fictícia, e que os casos foram escritos com ajuda de IA.
+O README informa que a amostra é pequena e fictícia, que os casos foram escritos com ajuda de IA e que nenhuma pessoa conferiu as afirmações uma a uma: elas passaram só pela verificação por código e pelo próprio modelo.
 
 ## 14. Testes automáticos
 

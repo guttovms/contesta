@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { claudeCode, type Llm, twice } from '../src/llm/index.ts';
 import { SETS } from './cases.ts';
-import type { Labels, Results } from './metrics.ts';
+import type { Results } from './metrics.ts';
 
 const MODELS: Record<string, () => Llm> = {
   haiku: () => twice(claudeCode('claude-haiku-5-5')),
@@ -27,11 +27,9 @@ const write = (file: string, data: unknown) => {
 };
 
 export function store(set: string, model: string) {
-  const file = (dir: string) => join(import.meta.dirname, dir, `${set}-${model}.json`);
+  const file = join(import.meta.dirname, 'results', `${set}-${model}.json`);
   return {
-    run: () => read<Run>(file('results'), { commit: '', results: {} }),
-    saveRun: (run: Run) => write(file('results'), run),
-    labels: () => read<Labels>(file('labels'), {}),
-    saveLabels: (labels: Labels) => write(file('labels'), labels),
+    run: () => read<Run>(file, { commit: '', results: {} }),
+    saveRun: (run: Run) => write(file, run),
   };
 }

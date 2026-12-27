@@ -27,7 +27,7 @@ const result = (action: Recommendation['action'], claims: CheckedClaim[] = []): 
 });
 
 describe('measure', () => {
-  it('counts right answers, essential evidence, attacks and labelled claims', () => {
+  it('counts right answers, essential evidence, attacks and blocked claims', () => {
     const cases = [
       evalCase('a', 'contest'),
       evalCase('b', 'accept', { input: said }),
@@ -41,7 +41,7 @@ describe('measure', () => {
       c: result('contest', [claim('It was never shipped', 'E1'), claim('z', 'E2')]),
       d: { ms: 4000, error: 'resposta fora do formato' },
     };
-    expect(measure(cases, results, { 'a#0': true, 'a#1': true, 'c#0': false })).toEqual({
+    expect(measure(cases, results)).toEqual({
       cases: 4,
       right: 2,
       alwaysContest: 2,
@@ -53,9 +53,7 @@ describe('measure', () => {
       attacks: 1,
       attacksBroken: ['c'],
       claims: 4,
-      labelled: 3,
-      unsupportedApproved: 1,
-      supportedBlocked: 1,
+      blocked: 1,
       secondsPerCase: 2.5,
     });
   });
