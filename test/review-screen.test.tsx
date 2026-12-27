@@ -78,6 +78,11 @@ describe('Review', () => {
     expect(show()).not.toContain(saved);
   });
 
+  it('does not promise an analysis faster than the measured ones, which took up to 26 seconds', () => {
+    startAnalysis(db, 'du_1', answers([ok]), async () => '1042');
+    expect(show()).toContain('Pode levar até 30 segundos');
+  });
+
   it('puts the way back first in every confirmation, so that a stray Enter does nothing', async () => {
     await analyze([ok]);
     const dialogs = show().split('<dialog').slice(1);
