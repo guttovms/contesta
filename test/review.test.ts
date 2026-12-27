@@ -92,6 +92,19 @@ describe('acceptLoss', () => {
 });
 
 describe('addEvidence', () => {
+  it('refuses a tracking number that the order already has, and dates that have not come yet', async () => {
+    await analyze();
+    const refused = [
+      [{ type: 'shipment', carrier: 'USPS', tracking: '9400111899223100001', shippedAt: '2026-12-10' }, 'já está neste pedido'],
+      [{ type: 'shipment', carrier: 'UPS', tracking: '1Z999AA10199900011', shippedAt: '2999-12-10' }, '2999-12-10 ainda não chegou'],
+      [{ type: 'event', tracking: '9400111899223100001', date: '2999-12-09', status: 'delivered', zip: '78701', text: 'Delivered' }, '2999-12-09 ainda não chegou'],
+      [{ type: 'message', date: '2999-12-09', from: 'customer', text: 'Hi' }, '2999-12-09 ainda não chegou'],
+      [{ type: 'refund', date: '2999-12-09', amount: 89 }, '2999-12-09 ainda não chegou'],
+    ] as const;
+    for (const [addition, reason] of refused) expect(() => addEvidence(db, 'du_1', additionSchema.parse(addition))).toThrow(reason);
+    expect(read().history.map((h) => h.event)).not.toContain('evidence_added');
+  });
+
   it.each([
     [{ type: 'shipment', carrier: 'UPS', tracking: '1Z999AA10199900011', shippedAt: '2026-12-10' }, 'gather', 'UPS tracking 1Z999AA10199900011'],
     [{ type: 'event', tracking: '9400111899223100001', date: '2026-12-11', status: 'returned', zip: null, text: 'Returned' }, 'accept', '2026-12-11: returned'],

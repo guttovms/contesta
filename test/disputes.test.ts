@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Db, openDb } from '../src/db/index.ts';
-import { approveDispute, type Bank, type IncomingDispute, listDisputes, readDispute, receiveDispute, saveOrder, sendDispute, startAnalysis } from '../src/disputes.ts';
+import { approveDispute, type Bank, type IncomingDispute, listDisputes, readDispute, receiveDispute, record, saveOrder, sendDispute, startAnalysis } from '../src/disputes.ts';
 import { type Llm, ProviderError } from '../src/llm/index.ts';
 import { input, shipment } from './fixtures.ts';
 import { answers, claim } from './helpers.ts';
@@ -68,6 +68,14 @@ describe('startAnalysis', () => {
     expect(dispute.claims.map((c) => c.status)).toEqual(['ok', 'blocked_by_code']);
   });
 
+  it('keeps ten or more exhibits in the order of the case', async () => {
+    const messages = Array.from({ length: 9 }, (_, i) => ({ date: `2026-12-0${i + 1}`, from: 'customer' as const, text: `Message ${i + 1}` }));
+    saveOrder(db, { ...file, messages });
+    receiveDispute(db, incoming());
+    await analyzeWith(good);
+    expect(readDispute(db, 'du_1').evidence.map((e) => e.id)).toEqual(Array.from({ length: 11 }, (_, i) => `E${i + 1}`));
+  });
+
   it('keeps the reason of a failure and can run again', async () => {
     receiveDispute(db, incoming());
     await analyzeWith((async () => Promise.reject(new ProviderError('limite atingido'))) as unknown as Llm);
@@ -115,6 +123,15 @@ describe('approveDispute', () => {
     receiveDispute(db, incoming({ id: 'du_2', dueBy: '2020-01-01T00:00:00.000Z' }));
     await startAnalysis(db, 'du_2', good, async () => '1042')();
     expect(() => approveDispute(db, 'du_2', readDispute(db, 'du_2').analysisId)).toThrow('o prazo venceu');
+  });
+
+  it('refuses a defense longer than Stripe accepts, while it can still be edited', async () => {
+    receiveDispute(db, incoming());
+    await analyzeWith(answers([claim('a'.repeat(20_001), 'delivered')]));
+    expect(approve).toThrow('20001 caracteres');
+    expect(readDispute(db, 'du_1').status).toBe('ready');
+    await analyzeWith(answers([claim('a'.repeat(20_000), 'delivered')]));
+    approve();
   });
 
   it('refuses claims that changed after they were shown', async () => {
@@ -165,9 +182,29 @@ describe('sendDispute', () => {
     expect(events()).toEqual(['received', 'analysis_started', 'order_found', 'analyzed', 'approved', 'send_failed', 'sent']);
   });
 
-  it('does not undo a sending that another terminal finished', async () => {
+  it('refuses a second sending while the first one is running', async () => {
     await approved();
-    const fails = bank({ send: async () => sendDispute(db, 'du_1', bank()).then(() => Promise.reject(new Error('já enviada'))) });
+    let finish = () => {};
+    const slow = bank({ send: vi.fn(() => new Promise<void>((resolve) => (finish = resolve))) });
+    const first = sendDispute(db, 'du_1', slow);
+    await vi.waitFor(() => expect(slow.send).toHaveBeenCalled());
+    const second = bank();
+    await expect(sendDispute(db, 'du_1', second)).rejects.toThrow('já está sendo enviada');
+    expect(second.send).not.toHaveBeenCalled();
+    finish();
+    await first;
+    expect(readDispute(db, 'du_1')).toMatchObject({ status: 'sent', error: null });
+    expect(events()).not.toContain('send_failed');
+  });
+
+  it('does not undo a sending that was already recorded', async () => {
+    await approved();
+    const fails = bank({
+      send: async () => {
+        record(db, 'du_1', 'sent', { status: 'sent' });
+        throw new Error('já enviada');
+      },
+    });
     await expect(sendDispute(db, 'du_1', fails)).rejects.toThrow('já enviada');
     expect(readDispute(db, 'du_1').status).toBe('sent');
   });

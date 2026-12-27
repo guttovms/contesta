@@ -25,6 +25,7 @@ function add(file: OrderFile, addition: Addition): OrderFile {
   switch (addition.type) {
     case 'shipment': {
       const { type: _, ...shipment } = addition;
+      if (file.shipments.some((s) => s.tracking === shipment.tracking)) throw new Error(`o rastreio ${shipment.tracking} já está neste pedido`);
       return { ...file, shipments: [...file.shipments, { ...shipment, events: [] }] };
     }
     case 'event': {
@@ -42,6 +43,8 @@ function add(file: OrderFile, addition: Addition): OrderFile {
 }
 
 export function addEvidence(db: Db, id: string, addition: Addition) {
+  const date = addition.type === 'shipment' ? addition.shippedAt : addition.date;
+  if (date > today()) throw new Error(`o dia ${date} ainda não chegou: confira a data`);
   db.transaction((tx) => {
     const { status, orderId } = readDispute(tx, id);
     if (!canAnalyze(status) || status === 'analyzing') throw new Error(`disputa ${id} está em "${status}" e não aceita provas agora`);

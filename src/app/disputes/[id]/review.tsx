@@ -97,9 +97,9 @@ function Editor({ claim, evidence, pending, save, cancel }: EditorProps) {
 }
 
 export function Review({ dispute, trackings, hasOrder, overdue }: { dispute: Dispute; trackings: string[]; hasOrder: boolean; overdue: boolean }) {
-  const { id, status, analysisId, evidence, claims, recommendation, error } = dispute;
+  const { id, status, analysisId, evidence, claims, recommendation, error, history } = dispute;
   const [active, setActive] = useState<number | null>(null);
-  const [editing, setEditing] = useState<number | null>(null);
+  const [editor, setEditor] = useState<{ analysisId: string | null; position: number } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const sending = useRef<HTMLDialogElement>(null);
@@ -107,24 +107,34 @@ export function Review({ dispute, trackings, hasOrder, overdue }: { dispute: Dis
 
   const run: Run = (work, done) =>
     startTransition(async () => {
-      const failure = await work();
+      const failure = await work().catch(() => 'O Contesta não respondeu. Confira se ele está ligado e tente de novo.');
       setProblem(failure);
       if (!failure) done?.();
     });
 
   const quotes = (evidenceId: string) => claims.find((c) => c.position === active)?.citations.filter((c) => c.evidenceId === evidenceId).map((c) => c.quote) ?? [];
+  const editing = editor?.analysisId === analysisId ? editor.position : null;
   const approved = claims.filter(isApproved).length;
   const reviewing = status === 'ready' && !overdue;
-  const canSend = (status === 'approved' || (status === 'ready' && approved > 0 && editing === null)) && !overdue;
+  const canSend = status === 'approved' || (reviewing && approved > 0 && editing === null);
+  const last = (event: string) => history.findLastIndex((h) => h.event === event);
+  const unreadProof = status === 'error' && last('evidence_added') > last('analyzed');
   const messages = dispute.file?.messages.length ?? 0;
 
   return (
     <>
       <div role="status">
-        {overdue && status !== 'sent' && <Notice>O prazo desta disputa venceu. Não dá mais para responder.</Notice>}
+        {overdue && status !== 'sent' && (
+          <Notice>
+            {status === 'approved'
+              ? 'O prazo desta disputa venceu. "Enviar de novo" só confere se a defesa chegou ao Stripe a tempo.'
+              : 'O prazo desta disputa venceu. Não dá mais para responder.'}
+          </Notice>
+        )}
         {status === 'analyzing' && <Notice>Lendo as provas e escrevendo a defesa. Leva cerca de 15 segundos.</Notice>}
         {status === 'unsupported' && <Notice>O Contesta só responde disputas de produto não recebido. Responda esta pelo painel do Stripe.</Notice>}
         {(problem ?? error) && <Notice>{problem ?? error ?? ''}</Notice>}
+        {unreadProof && <Notice>A prova que você adicionou está salva e entra na próxima análise.</Notice>}
       </div>
 
       <div className="columns">
@@ -143,7 +153,7 @@ export function Review({ dispute, trackings, hasOrder, overdue }: { dispute: Dis
             ) : (
               <p className="empty">As provas aparecem aqui depois da análise.</p>
             )}
-            {hasOrder && canAnalyze(status) && status !== 'analyzing' && !overdue && <AddProof id={id} trackings={trackings} pending={pending} run={run} />}
+            {hasOrder && canAnalyze(status) && status !== 'analyzing' && !overdue && <AddProof id={id} trackings={trackings} pending={pending || editing !== null} run={run} />}
           </div>
         </section>
 
@@ -187,8 +197,8 @@ export function Review({ dispute, trackings, hasOrder, overdue }: { dispute: Dis
                         claim={claim}
                         evidence={evidence}
                         pending={pending}
-                        save={(change) => run(() => edit(id, { analysisId, position: claim.position }, change), () => setEditing(null))}
-                        cancel={() => setEditing(null)}
+                        save={(change) => run(() => edit(id, { analysisId, position: claim.position }, change))}
+                        cancel={() => setEditor(null)}
                       />
                     </div>
                   ) : (
@@ -204,7 +214,7 @@ export function Review({ dispute, trackings, hasOrder, overdue }: { dispute: Dis
                           </a>
                         ))}
                         {reviewing && editing === null && (
-                          <button className="quiet" disabled={pending} onClick={() => setEditing(claim.position)}>
+                          <button className="quiet" disabled={pending} onClick={() => setEditor({ analysisId, position: claim.position })}>
                             Editar
                           </button>
                         )}

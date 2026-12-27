@@ -81,6 +81,12 @@ describe('stripeBank', () => {
     await expect(stripeBank(stripe).alreadySent('du_1', 'Delivered.')).rejects.toThrow('fora do Contesta');
   });
 
+  it('tells the conversation in order, even when a message was added later', () => {
+    const at = (date: string) => ({ date, from: 'customer' as const, text: `Written on ${date}` });
+    const html = conversationHtml({ ...file, messages: [at('2026-12-10'), at('2026-12-12'), at('2026-12-05')] });
+    expect(html.match(/Written on [\d-]+/g)).toEqual(['Written on 2026-12-05', 'Written on 2026-12-10', 'Written on 2026-12-12']);
+  });
+
   it('shows customer text as text, never as HTML', () => {
     const html = conversationHtml(file);
     expect(html).toContain('overflow-wrap: anywhere');

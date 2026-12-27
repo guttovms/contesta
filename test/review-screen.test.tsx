@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Review } from '../src/app/disputes/[id]/review.tsx';
 import { type Db, openDb } from '../src/db/index.ts';
 import { approveDispute, readDispute, receiveDispute, saveOrder, startAnalysis } from '../src/disputes.ts';
-import { acceptLoss } from '../src/review.ts';
+import type { Llm } from '../src/llm/index.ts';
+import { acceptLoss, addEvidence } from '../src/review.ts';
 import { input, shipment } from './fixtures.ts';
 import { answers, claim } from './helpers.ts';
 
@@ -55,6 +56,26 @@ describe('Review', () => {
     acceptLoss(db, 'du_2');
     const html = renderToStaticMarkup(<Review dispute={readDispute(db, 'du_2')} trackings={[]} hasOrder={false} overdue={false} />);
     expect(['Reabrir e analisar', 'Aceitar a perda', 'Aprovar e enviar'].map((name) => button(html, name))).toEqual(['on', null, null]);
+  });
+
+  it('can still confirm after the deadline that Stripe received an approved defense', async () => {
+    await analyze([ok]);
+    approveDispute(db, 'du_1', readDispute(db, 'du_1').analysisId);
+    expect(button(show(true), 'Enviar de novo')).toBe('on');
+    expect(show(true)).toContain('só confere se a defesa chegou ao Stripe');
+  });
+
+  it('says that a new proof is saved when the analysis that would read it fails', async () => {
+    const fail = () => startAnalysis(db, 'du_1', (async () => Promise.reject(new Error('limite atingido'))) as unknown as Llm, async () => '1042')();
+    const saved = 'está salva e entra na próxima análise';
+    await analyze([ok]);
+    await fail();
+    expect(show()).not.toContain(saved);
+    addEvidence(db, 'du_1', { type: 'message', date: '2026-12-11', from: 'customer', text: 'Got it' });
+    await fail();
+    expect(show()).toContain(saved);
+    await analyze([ok]);
+    expect(show()).not.toContain(saved);
   });
 
   it('puts the way back first in every confirmation, so that a stray Enter does nothing', async () => {

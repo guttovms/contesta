@@ -58,7 +58,7 @@ export function readDispute(db: Tx, id: string) {
   if (!dispute) throw new UnknownDisputeError(`disputa ${id} não encontrada`);
   return {
     ...dispute,
-    evidence: db.select().from(evidence).where(eq(evidence.disputeId, id)).all(),
+    evidence: db.select().from(evidence).where(eq(evidence.disputeId, id)).orderBy(sql`rowid`).all(),
     claims: db.select().from(claims).where(eq(claims.disputeId, id)).orderBy(asc(claims.position)).all(),
     history: db.select().from(history).where(eq(history.disputeId, id)).orderBy(asc(history.id)).all(),
   };
@@ -109,6 +109,9 @@ export type Bank = {
 class OutdatedAnalysisError extends Error {}
 
 const PROMISE_NOT_OVER = 7;
+const STRIPE_TEXT_LIMIT = 20_000;
+
+const defenseOf = (dispute: ReturnType<typeof readDispute>) => dispute.claims.filter(isApproved).map((c) => c.text).join('\n\n');
 
 function checkDates({ dueBy, recommendation, file }: Pick<Dispute, 'dueBy' | 'recommendation' | 'file'>) {
   if (isOverdue(dueBy)) throw new Error(`o prazo venceu em ${dueBy}`);
@@ -123,16 +126,30 @@ export function approveDispute(db: Db, id: string, analysisId: string | null) {
     if (dispute.status !== 'ready') throw new Error(`disputa ${id} está em "${dispute.status}" e não pode ser aprovada`);
     if (dispute.analysisId !== analysisId) throw new Error('a análise mudou desde que foi mostrada: revise de novo');
     if (!dispute.claims.some(isApproved)) throw new Error('nenhuma afirmação foi aprovada pela verificação');
+    const { length } = defenseOf(dispute);
+    if (length > STRIPE_TEXT_LIMIT) throw new Error(`a defesa tem ${length} caracteres, e o Stripe aceita até ${STRIPE_TEXT_LIMIT}: encurte as frases`);
     checkDates(dispute);
     record(tx, id, 'approved', { status: 'approved', error: null });
   }, exclusive);
 }
 
+const sending = new Set<string>();
+
 export async function sendDispute(db: Db, id: string, bank: Bank) {
+  if (sending.has(id)) throw new Error('a defesa já está sendo enviada');
+  sending.add(id);
+  try {
+    await send(db, id, bank);
+  } finally {
+    sending.delete(id);
+  }
+}
+
+async function send(db: Db, id: string, bank: Bank) {
   const dispute = readDispute(db, id);
   const { status, file } = dispute;
   if (status !== 'approved' || !file) throw new Error(`disputa ${id} está em "${status}" e não pode ser enviada`);
-  const defense = dispute.claims.filter(isApproved).map((c) => c.text).join('\n\n');
+  const defense = defenseOf(dispute);
   try {
     if (!(await bank.alreadySent(id, defense))) {
       checkDates(dispute);
