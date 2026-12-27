@@ -19,7 +19,7 @@ Não há meta de acerto. O número medido é publicado como sair.
 
 ## 2. Fora desta versão
 
-Login, várias lojas, cobrança, Shopify e outras plataformas, outros fornecedores de LLM, outros motivos de disputa, RAG, pagamentos reais, hospedagem, e envio de imagens ou arquivos pelo usuário.
+Login, várias lojas, cobrança, Shopify e outras plataformas, outros fornecedores de LLM, outros motivos de disputa, moedas além do dólar, RAG, pagamentos reais, hospedagem, e envio de imagens ou arquivos pelo usuário.
 
 RAG fica de fora porque as regras de um único motivo cabem na instrução do modelo.
 
@@ -74,7 +74,7 @@ Situações: `recebida` → `analisando` → `pronta` → `aprovada` → `enviad
 7. **Revisão.** A pessoa edita, adiciona prova, aceita a perda ou aprova.
 8. **Envio.** Depois da aprovação, o sistema gera o PDF das conversas, salva a defesa como rascunho no Stripe e faz o envio definitivo.
 
-Uma prova nova é de um destes quatro tipos: envio, evento de rastreio, mensagem ou reembolso. São os dados que as regras da seção 7 enxergam; um texto solto não mudaria a recomendação. Adicionar uma prova refaz as etapas 2 a 6.
+Uma prova nova é de um destes quatro tipos: envio, evento de rastreio, mensagem ou reembolso. São os dados que as regras da seção 7 enxergam; um texto solto não mudaria a recomendação. Data futura e rastreio repetido são recusados, e uma prova gravada não pode ser removida pela tela. Adicionar uma prova refaz as etapas 2 a 6.
 
 ## 7. Regras de recomendação
 
@@ -132,7 +132,11 @@ Limite conhecido: a verificação por código não entende sentido, e a segunda 
 | A data prometida passa depois de uma análise baseada nela | Aprovação e envio recusados até analisar de novo |
 | O Stripe já tem uma resposta que não é a nossa | Envio recusado, com aviso |
 | Falha no envio ao Stripe | Continua `aprovada`, com botão para reenviar |
-| Prazo vencido | Envio desabilitado e aviso na tela |
+| Dois envios ao mesmo tempo, em duas abas | O segundo é recusado enquanto o primeiro não termina |
+| Defesa com mais de 20.000 caracteres, o limite do Stripe | Aprovação recusada, e as frases continuam editáveis |
+| A análise falha depois de uma prova nova | A tela avisa que a prova está salva e entra na próxima análise |
+| O Contesta cai durante uma ação | A tela avisa e mantém o texto digitado |
+| Prazo vencido | Envio desabilitado e aviso na tela. Se a defesa já estava aprovada, o botão só confere se ela chegou ao Stripe a tempo |
 
 ## 11. Telas
 
