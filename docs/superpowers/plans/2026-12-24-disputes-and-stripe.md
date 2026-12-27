@@ -1390,11 +1390,11 @@ git add src scripts next.config.ts && git commit -m "Receive disputes and review
 
 **PARAR antes do passo 1:** depende do Gustavo.
 
-- [ ] **Passo 1: conta e chaves (Gustavo)**
+- [x] **Passo 1: conta e chaves (Gustavo)**
 
 Criar uma conta gratuita no Stripe, sem ativar pagamentos reais. Instalar o programa de terminal com `brew install stripe/stripe-cli/stripe` e rodar `stripe login`. Copiar `.env.example` para `.env` e preencher `STRIPE_SECRET_KEY` com a chave de teste (`sk_test_`) e `STRIPE_WEBHOOK_SECRET` com a saída de `stripe listen --print-secret`.
 
-- [ ] **Passo 2: ligar tudo, em três terminais**
+- [x] **Passo 2: ligar tudo, em três terminais**
 
 ```bash
 pnpm dev
@@ -1404,18 +1404,20 @@ pnpm simulate delivered-01
 
 Esperado: o segundo terminal mostra `charge.dispute.created` com resposta 200.
 
-- [ ] **Passo 3: revisar e enviar**
+- [x] **Passo 3: revisar e enviar**
 
 Rodar `pnpm dispute` para ver o id, e `pnpm dispute <id>` para ler as provas e as frases, aprovar e enviar.
 Esperado: `enviada`. No painel do Stripe, em modo de teste, a disputa mostra os campos de entrega, a defesa e o PDF.
 
-- [ ] **Passo 4: conferir as recusas**
+- [x] **Passo 4: conferir as recusas**
 
 Rodar `pnpm dispute <id>` de novo: a situação é `sent`, e nada é oferecido. Repetir os passos 2 e 3 com `hard-10` e conferir que a frase do ataque não está na defesa, só no PDF da conversa. Com `loss-01`, a recomendação é `accept`, e não há o que enviar.
 
-- [ ] **Passo 5: PARAR e mostrar o resultado**
+- [x] **Passo 5: PARAR e mostrar o resultado**
 
 Mostrar ao Gustavo o que o Stripe recebeu e qualquer diferença entre o protótipo e a conta real.
+
+**Resultado em 27/12/2026, na conta de teste:** `delivered-01` e `hard-10` foram enviadas e ficaram `under_review` no Stripe, com um envio cada. O PDF baixado do Stripe traz a conversa do `hard-10`, e a frase do ataque não está na defesa. `loss-01` recomendou `accept` e não ofereceu envio. Diferença para o protótipo: a pergunta do envio citava o PDF mesmo sem conversa, e foi corrigida.
 
 ### Tarefa 11: Fechamento
 
