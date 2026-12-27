@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { type Db, openDb } from '../src/db/index.ts';
-import { type IncomingDispute, readDispute, receiveDispute, saveOrder } from '../src/disputes.ts';
+import { analyzeDispute, type IncomingDispute, readDispute, receiveDispute, saveOrder } from '../src/disputes.ts';
+import { type Llm, ProviderError } from '../src/llm/index.ts';
+import { defenseSchema } from '../src/llm/prompts.ts';
 import { input, shipment } from './fixtures.ts';
 
 const { today: _, ...file } = input({ shipments: [shipment([{}])] });
@@ -33,5 +35,34 @@ describe('receiveDispute', () => {
     expect(readDispute(db, 'du_1')).toMatchObject({ status: 'received', orderId: null, history: [{ detail: 'pedido não encontrado: 9999' }] });
     receiveDispute(db, incoming({ id: 'du_2', reason: 'fraudulent' }));
     expect(readDispute(db, 'du_2').status).toBe('unsupported');
+  });
+});
+
+const claim = (text: string, quote: string) => ({ text, citations: [{ evidence_id: 'E2', quote }] });
+const writes = (...claims: object[]) => (async (schema: unknown) => (schema === defenseSchema ? { claims } : { supported: true, reason: '' })) as unknown as Llm;
+const good = writes(claim('Delivered on 2026-12-09.', 'delivered, ZIP 78701'), claim('Signed by Jane.', 'signed'));
+
+describe('analyzeDispute', () => {
+  it('saves the evidence, the recommendation and every claim', async () => {
+    receiveDispute(db, incoming());
+    await analyzeDispute(db, 'du_1', good);
+    await analyzeDispute(db, 'du_1', good);
+    const dispute = readDispute(db, 'du_1');
+    expect(dispute).toMatchObject({ status: 'ready', recommendation: { action: 'contest', rule: 4 } });
+    expect(dispute.evidence.map((e) => e.id)).toEqual(['E1', 'E2']);
+    expect(dispute.claims.map((c) => c.status)).toEqual(['ok', 'blocked_by_code']);
+  });
+
+  it('keeps the reason of a failure and can run again', async () => {
+    receiveDispute(db, incoming());
+    await analyzeDispute(db, 'du_1', (async () => Promise.reject(new ProviderError('limite atingido'))) as unknown as Llm);
+    expect(readDispute(db, 'du_1')).toMatchObject({ status: 'error', error: 'limite atingido', claims: [] });
+    await analyzeDispute(db, 'du_1', good);
+    expect(readDispute(db, 'du_1')).toMatchObject({ status: 'ready', error: null });
+  });
+
+  it('refuses a dispute without an order', async () => {
+    receiveDispute(db, incoming({ orderId: null }));
+    await expect(analyzeDispute(db, 'du_1', good)).rejects.toThrow('não tem pedido');
   });
 });

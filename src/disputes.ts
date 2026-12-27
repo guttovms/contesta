@@ -1,6 +1,8 @@
 import { asc, eq } from 'drizzle-orm';
+import { analyze } from './analyze.ts';
 import type { Db } from './db/index.ts';
 import { claims, disputes, evidence, history, type OrderFile, orders } from './db/schema.ts';
+import type { Llm } from './llm/index.ts';
 
 export type IncomingDispute = Pick<typeof disputes.$inferSelect, 'id' | 'orderId' | 'amount' | 'currency' | 'reason' | 'dueBy'>;
 
@@ -39,4 +41,27 @@ export function readDispute(db: Db, id: string) {
     claims: db.select().from(claims).where(eq(claims.disputeId, id)).orderBy(asc(claims.position)).all(),
     history: db.select().from(history).where(eq(history.disputeId, id)).orderBy(asc(history.id)).all(),
   };
+}
+
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+const today = () => new Intl.DateTimeFormat('en-CA').format(new Date());
+
+export async function analyzeDispute(db: Db, id: string, llm: Llm) {
+  const { status, file } = readDispute(db, id);
+  if (!['received', 'analyzing', 'ready', 'error'].includes(status)) throw new Error(`disputa ${id} está em "${status}" e não pode ser analisada`);
+  if (!file) throw new Error(`disputa ${id} não tem pedido`);
+  record(db, id, 'analysis_started', { status: 'analyzing', error: null });
+  try {
+    const result = await analyze({ ...file, today: today() }, llm);
+    db.transaction((tx) => {
+      tx.delete(evidence).where(eq(evidence.disputeId, id)).run();
+      tx.delete(claims).where(eq(claims.disputeId, id)).run();
+      tx.insert(evidence).values(result.evidence.map((e) => ({ ...e, disputeId: id }))).run();
+      if (result.claims.length) tx.insert(claims).values(result.claims.map((c, position) => ({ ...c, disputeId: id, position }))).run();
+      record(tx, id, 'analyzed', { status: 'ready', recommendation: result.recommendation }, result.recommendation.action);
+    });
+  } catch (error) {
+    record(db, id, 'analysis_failed', { status: 'error', error: message(error) }, message(error));
+  }
 }
