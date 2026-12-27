@@ -1421,7 +1421,9 @@ Mostrar ao Gustavo o que o Stripe recebeu e qualquer diferença entre o protóti
 
 ### Tarefa 11: Fechamento
 
-- [ ] **Passo 1:** rodar `/code-review` no diff contra `main` e corrigir os achados confirmados.
-- [ ] **Passo 2:** atualizar o desenho se a tarefa 10 mostrou algo diferente.
-- [ ] **Passo 3:** rodar `pnpm typecheck && pnpm test`.
+- [x] **Passo 1:** rodar `/code-review` no diff contra `main` e corrigir os achados confirmados.
+- [x] **Passo 2:** atualizar o desenho se a tarefa 10 mostrou algo diferente.
+- [x] **Passo 3:** rodar `pnpm typecheck && pnpm test`.
 - [ ] **Passo 4:** pedir o OK do Gustavo para juntar a etapa a `main`.
+
+**Revisão de 27/12/2026:** 12 achados, todos confirmados e corrigidos com teste antes ou conferência no servidor. O código final difere dos trechos deste plano em `src/disputes.ts`, `src/stripe/*`, `src/llm/index.ts` e `scripts/dispute.ts`; a migração `0001` acrescenta as colunas novas.
