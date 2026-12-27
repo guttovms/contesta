@@ -2,6 +2,10 @@
 
 Contesta helps an online store answer "product not received" card disputes. A language model writes the defense, every sentence must cite a piece of evidence, and code blocks any sentence whose dates, amounts or tracking numbers are not in that evidence. A person approves the result before it goes to Stripe.
 
+https://github.com/user-attachments/assets/399fa76f-3b1b-4e61-b223-613f236e5fd3
+
+*A 78-second tour, with captions. The screens are real, recorded with fictional disputes on a Stripe test account. Parts marked 6× or 3× are sped up, and the black frame around one message was added for the video. The voice is synthetic, made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M).*
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dispute-dark.png">
   <img src="docs/images/dispute-light.png" alt="A dispute under review: numbered evidence on the left, the defense on the right, and one sentence blocked because of a wrong date">
