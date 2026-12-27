@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
+import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { claudeCode, InvalidOutputError, type Llm, twice } from '../src/llm/index.ts';
+import { anthropicApi, claudeCode, InvalidOutputError, type Llm, planEnv, ProviderError, twice } from '../src/llm/index.ts';
 
 const schema = z.object({ ok: z.boolean() });
 const messages = [
@@ -26,7 +27,46 @@ describe('claudeCode', () => {
 
   it('tells a bad answer from a usage limit', async () => {
     await expect(claudeCode('m', async () => '{"structured_output": {}}')(schema, messages)).rejects.toBeInstanceOf(InvalidOutputError);
-    await expect(claudeCode('m', async () => '{"is_error": true, "result": "limit"}')(schema, messages)).rejects.toThrow('Claude Code: limit');
+    const outOfTries = '{"is_error": true, "subtype": "error_max_structured_output_retries"}';
+    await expect(claudeCode('m', async () => outOfTries)(schema, messages)).rejects.toBeInstanceOf(InvalidOutputError);
+    await expect(claudeCode('m', async () => '{"is_error": true, "result": "limit"}')(schema, messages)).rejects.toThrow(new ProviderError('Claude Code: limit'));
+  });
+
+  it('hides every credential that would be used before the plan', () => {
+    const env = { PATH: '/bin', ANTHROPIC_API_KEY: 'k', ANTHROPIC_AUTH_TOKEN: 't', CLAUDE_CODE_USE_BEDROCK: '1', CLAUDE_CODE_USE_VERTEX: '1', CLAUDE_CODE_USE_FOUNDRY: '1' };
+    expect(planEnv(env as unknown as NodeJS.ProcessEnv)).toEqual({ PATH: '/bin' });
+  });
+});
+
+describe('anthropicApi', () => {
+  const reply = (status: number, body: object) => {
+    const fetch = vi.fn(async (_url: unknown, _init?: RequestInit) => Response.json(body, { status }));
+    return { fetch, llm: anthropicApi('claude-sonnet-5-6', new Anthropic({ apiKey: 'test', fetch: fetch as unknown as typeof globalThis.fetch, maxRetries: 0 })) };
+  };
+  const answer = (text: string, stop_reason = 'end_turn') => ({ type: 'message', role: 'assistant', content: [{ type: 'text', text }], stop_reason });
+
+  it('sends the rules, the data and the format, and returns the validated answer', async () => {
+    const { fetch, llm } = reply(200, answer('{"ok": true}'));
+    expect(await llm(schema, messages)).toEqual({ ok: true });
+    expect(JSON.parse(fetch.mock.calls[0][1]!.body as string)).toMatchObject({
+      model: 'claude-sonnet-5-6',
+      system: 'Rules',
+      messages: [{ role: 'user', content: 'Data' }],
+      output_config: { format: { type: 'json_schema', schema: { type: 'object', required: ['ok'] } } },
+    });
+  });
+
+  it.each([
+    ['a refusal', answer('{"ok": true}', 'refusal')],
+    ['an answer cut short', answer('{"ok": tr', 'schema_enforcement_failed')],
+    ['an answer outside the format', answer('{}')],
+  ])('does not use %s', async (_, body) => {
+    await expect(reply(200, body).llm(schema, messages)).rejects.toBeInstanceOf(InvalidOutputError);
+  });
+
+  it('reports a rejected key as a provider problem', async () => {
+    const { llm } = reply(401, { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } });
+    await expect(llm(schema, messages)).rejects.toBeInstanceOf(ProviderError);
   });
 });
 
@@ -37,5 +77,11 @@ describe('twice', () => {
     const fails = vi.fn().mockRejectedValue(new Error('hang'));
     await expect(twice(fails as unknown as Llm)(schema, messages)).rejects.toThrow('hang');
     expect(fails).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not insist when the provider refuses the account', async () => {
+    const refuses = vi.fn().mockRejectedValue(new ProviderError('limit'));
+    await expect(twice(refuses as unknown as Llm)(schema, messages)).rejects.toThrow('limit');
+    expect(refuses).toHaveBeenCalledTimes(1);
   });
 });
