@@ -13,7 +13,7 @@ async function readFacts(input: DisputeInput, evidence: Evidence[], llm: Llm): P
   return keepRealFacts(facts.map((f) => ({ kind: f.kind, evidenceId: f.evidence_id, quote: f.quote })), evidence);
 }
 
-async function check(today: string, claim: Claim, evidence: Evidence[], llm: Llm): Promise<CheckedClaim> {
+export async function check(today: string, claim: Claim, evidence: Evidence[], llm: Llm): Promise<CheckedClaim> {
   const problem = checkClaim(claim, evidence, today);
   if (problem) return { ...claim, status: 'blocked_by_code', reason: problem };
   const { supported, reason } = await llm(judgeSchema, judgeMessages(today, claim, evidence));
