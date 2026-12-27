@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Db, openDb } from '../src/db/index.ts';
-import { analyzeDispute, approveDispute, type Bank, type IncomingDispute, readDispute, receiveDispute, saveOrder, sendDispute } from '../src/disputes.ts';
+import { approveDispute, type Bank, type IncomingDispute, listDisputes, readDispute, receiveDispute, record, saveOrder, sendDispute, startAnalysis } from '../src/disputes.ts';
 import { type Llm, ProviderError } from '../src/llm/index.ts';
-import { defenseSchema } from '../src/llm/prompts.ts';
 import { input, shipment } from './fixtures.ts';
+import { answers, claim } from './helpers.ts';
 
 const { today: _, ...file } = input({ shipments: [shipment([{}])] });
 const incoming = (over: Partial<IncomingDispute> = {}): IncomingDispute => ({
@@ -15,9 +15,7 @@ const incoming = (over: Partial<IncomingDispute> = {}): IncomingDispute => ({
   dueBy: '2999-01-01T00:00:00.000Z',
   ...over,
 });
-const claim = (text: string, quote: string) => ({ text, citations: [{ evidence_id: 'E2', quote }] });
-const writes = (...claims: object[]) => (async (schema: unknown) => (schema === defenseSchema ? { claims } : { supported: true, reason: '' })) as unknown as Llm;
-const good = writes(claim('Delivered on 2026-12-09.', 'delivered, ZIP 78701'), claim('Signed by Jane.', 'signed'));
+const good = answers([claim('Delivered on 2026-12-09.', 'delivered, ZIP 78701'), claim('Signed by Jane.', 'signed')]);
 const bank = (over: Partial<Bank> = {}) => ({ alreadySent: vi.fn(async () => false), send: vi.fn(async () => {}), ...over });
 
 let db: Db;
@@ -29,7 +27,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 const events = () => readDispute(db, 'du_1').history.map((h) => h.event);
-const analyzeWith = (llm: Llm, findOrder = async (): Promise<string | null> => '1042') => analyzeDispute(db, 'du_1', llm, findOrder);
+const analyzeWith = async (llm: Llm, findOrder = async (): Promise<string | null> => '1042') => startAnalysis(db, 'du_1', llm, findOrder)();
 const approve = () => approveDispute(db, 'du_1', readDispute(db, 'du_1').analysisId);
 
 describe('receiveDispute', () => {
@@ -45,7 +43,21 @@ describe('receiveDispute', () => {
   });
 });
 
-describe('analyzeDispute', () => {
+describe('listDisputes', () => {
+  it('puts the closest deadline first and the ones without a deadline last', async () => {
+    receiveDispute(db, incoming({ id: 'none', dueBy: null }));
+    receiveDispute(db, incoming({ id: 'late', dueBy: '2999-02-01T00:00:00.000Z' }));
+    receiveDispute(db, incoming());
+    await analyzeWith(good);
+    expect(listDisputes(db).map((d) => [d.id, d.status, d.order?.order.product])).toEqual([
+      ['du_1', 'ready', 'Ceramic mug set'],
+      ['late', 'received', undefined],
+      ['none', 'received', undefined],
+    ]);
+  });
+});
+
+describe('startAnalysis', () => {
   it('saves the order, the evidence, the recommendation and every claim', async () => {
     receiveDispute(db, incoming());
     await analyzeWith(good);
@@ -54,6 +66,14 @@ describe('analyzeDispute', () => {
     expect(dispute).toMatchObject({ status: 'ready', orderId: '1042', file, recommendation: { action: 'contest', rule: 4 } });
     expect(dispute.evidence.map((e) => e.id)).toEqual(['E1', 'E2']);
     expect(dispute.claims.map((c) => c.status)).toEqual(['ok', 'blocked_by_code']);
+  });
+
+  it('keeps ten or more exhibits in the order of the case', async () => {
+    const messages = Array.from({ length: 9 }, (_, i) => ({ date: `2026-12-0${i + 1}`, from: 'customer' as const, text: `Message ${i + 1}` }));
+    saveOrder(db, { ...file, messages });
+    receiveDispute(db, incoming());
+    await analyzeWith(good);
+    expect(readDispute(db, 'du_1').evidence.map((e) => e.id)).toEqual(Array.from({ length: 11 }, (_, i) => `E${i + 1}`));
   });
 
   it('keeps the reason of a failure and can run again', async () => {
@@ -97,12 +117,21 @@ describe('approveDispute', () => {
   it('needs an analysis, a verified claim and time left', async () => {
     receiveDispute(db, incoming());
     expect(approve).toThrow('não pode ser aprovada');
-    await analyzeWith(writes(claim('Signed by Jane.', 'signed')));
+    await analyzeWith(answers([claim('Signed by Jane.', 'signed')]));
     expect(approve).toThrow('nenhuma afirmação');
 
     receiveDispute(db, incoming({ id: 'du_2', dueBy: '2020-01-01T00:00:00.000Z' }));
-    await analyzeDispute(db, 'du_2', good, async () => '1042');
+    await startAnalysis(db, 'du_2', good, async () => '1042')();
     expect(() => approveDispute(db, 'du_2', readDispute(db, 'du_2').analysisId)).toThrow('o prazo venceu');
+  });
+
+  it('refuses a defense longer than Stripe accepts, while it can still be edited', async () => {
+    receiveDispute(db, incoming());
+    await analyzeWith(answers([claim('a'.repeat(20_001), 'delivered')]));
+    expect(approve).toThrow('20001 caracteres');
+    expect(readDispute(db, 'du_1').status).toBe('ready');
+    await analyzeWith(answers([claim('a'.repeat(20_000), 'delivered')]));
+    approve();
   });
 
   it('refuses claims that changed after they were shown', async () => {
@@ -153,9 +182,29 @@ describe('sendDispute', () => {
     expect(events()).toEqual(['received', 'analysis_started', 'order_found', 'analyzed', 'approved', 'send_failed', 'sent']);
   });
 
-  it('does not undo a sending that another terminal finished', async () => {
+  it('refuses a second sending while the first one is running', async () => {
     await approved();
-    const fails = bank({ send: async () => sendDispute(db, 'du_1', bank()).then(() => Promise.reject(new Error('já enviada'))) });
+    let finish = () => {};
+    const slow = bank({ send: vi.fn(() => new Promise<void>((resolve) => (finish = resolve))) });
+    const first = sendDispute(db, 'du_1', slow);
+    await vi.waitFor(() => expect(slow.send).toHaveBeenCalled());
+    const second = bank();
+    await expect(sendDispute(db, 'du_1', second)).rejects.toThrow('já está sendo enviada');
+    expect(second.send).not.toHaveBeenCalled();
+    finish();
+    await first;
+    expect(readDispute(db, 'du_1')).toMatchObject({ status: 'sent', error: null });
+    expect(events()).not.toContain('send_failed');
+  });
+
+  it('does not undo a sending that was already recorded', async () => {
+    await approved();
+    const fails = bank({
+      send: async () => {
+        record(db, 'du_1', 'sent', { status: 'sent' });
+        throw new Error('já enviada');
+      },
+    });
     await expect(sendDispute(db, 'du_1', fails)).rejects.toThrow('já enviada');
     expect(readDispute(db, 'du_1').status).toBe('sent');
   });
@@ -165,7 +214,7 @@ describe('sendDispute', () => {
     saveOrder(db, { ...file, shipments: [shipment([{ date: '2026-12-08', status: 'in_transit', text: 'Departed' }])] });
     at('2026-12-12');
     receiveDispute(db, incoming());
-    await analyzeWith(writes(claim('In transit.', 'in transit')));
+    await analyzeWith(answers([claim('In transit.', 'in transit')]));
     expect(readDispute(db, 'du_1').recommendation?.rule).toBe(7);
     approve();
     at('2026-12-13');

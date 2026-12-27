@@ -2,10 +2,9 @@ import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import type { CheckedClaim } from '../analyze.ts';
 import type { DisputeInput, Evidence } from '../core/evidence.ts';
 import type { Recommendation } from '../core/recommend.ts';
+import { STATUSES } from '../status.ts';
 
 export type OrderFile = Omit<DisputeInput, 'today'>;
-
-export const STATUSES = ['received', 'analyzing', 'ready', 'approved', 'sent', 'error', 'unsupported'] as const;
 
 export const orders = sqliteTable('orders', {
   id: text().primaryKey(),
@@ -52,7 +51,7 @@ export const claims = sqliteTable(
     position: integer().notNull(),
     text: text().notNull(),
     citations: text({ mode: 'json' }).$type<CheckedClaim['citations']>().notNull(),
-    status: text().$type<CheckedClaim['status']>().notNull(),
+    status: text().$type<CheckedClaim['status'] | 'released'>().notNull(),
     reason: text(),
   },
   (t) => [primaryKey({ columns: [t.disputeId, t.position] })],

@@ -9,7 +9,7 @@ const two = (n: string | number) => String(n).padStart(2, '0');
 
 const normalize = (text: string) => text.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 
-const contains = (evidence: Evidence, quote: string) => normalize(quote) !== '' && normalize(evidence.text).includes(normalize(quote));
+export const contains = (evidence: Evidence, quote: string) => normalize(quote) !== '' && normalize(evidence.text).includes(normalize(quote));
 
 function dates(text: string) {
   return [

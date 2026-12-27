@@ -19,7 +19,7 @@ Não há meta de acerto. O número medido é publicado como sair.
 
 ## 2. Fora desta versão
 
-Login, várias lojas, cobrança, Shopify e outras plataformas, outros fornecedores de LLM, outros motivos de disputa, RAG, pagamentos reais, hospedagem, e envio de imagens ou arquivos pelo usuário.
+Login, várias lojas, cobrança, Shopify e outras plataformas, outros fornecedores de LLM, outros motivos de disputa, moedas além do dólar, RAG, pagamentos reais, hospedagem, e envio de imagens ou arquivos pelo usuário.
 
 RAG fica de fora porque as regras de um único motivo cabem na instrução do modelo.
 
@@ -71,10 +71,10 @@ Situações: `recebida` → `analisando` → `pronta` → `aprovada` → `enviad
 4. **Recomendação (código).** Aplica a tabela da seção 7.
 5. **Redação (LLM).** Só quando a recomendação é contestar. Devolve afirmações com provas e trechos.
 6. **Verificação.** Seção 8.
-7. **Revisão.** A pessoa edita, adiciona prova em texto, aceita a perda ou aprova.
+7. **Revisão.** A pessoa edita, adiciona prova, aceita a perda ou aprova.
 8. **Envio.** Depois da aprovação, o sistema gera o PDF das conversas, salva a defesa como rascunho no Stripe e faz o envio definitivo.
 
-Adicionar uma prova refaz as etapas 2 a 6.
+Uma prova nova é de um destes quatro tipos: envio, evento de rastreio, mensagem ou reembolso. São os dados que as regras da seção 7 enxergam; um texto solto não mudaria a recomendação. Data futura e rastreio repetido são recusados, e uma prova gravada não pode ser removida pela tela. Adicionar uma prova refaz as etapas 2 a 6.
 
 ## 7. Regras de recomendação
 
@@ -103,7 +103,7 @@ A recomendação não é uma previsão de vitória, e a tela diz isso.
 - todo trecho citado aparece no texto da prova, ignorando maiúsculas e espaços repetidos;
 - toda data, valor e código de rastreio da afirmação aparece em uma das provas citadas. A única exceção é a data de hoje do caso, aceita só na forma "as of AAAA-MM-DD", que situa uma comparação e não afirma um acontecimento.
 
-Quem falha é bloqueada e não pode ser enviada. A pessoa pode editar o texto, que passa pela verificação de novo.
+Quem falha é bloqueada e não pode ser enviada. A pessoa pode editar o texto e trocar as provas citadas, e a frase passa pela verificação de novo. Uma prova marcada na edição é citada por inteiro.
 
 **Por LLM:** uma chamada separada recebe só a afirmação e as provas citadas, e responde se elas sustentam a frase. Quem falha aqui também é bloqueada, mas a pessoa pode liberá-la com um clique, que fica no histórico.
 
@@ -126,18 +126,26 @@ Limite conhecido: a verificação por código não entende sentido, e a segunda 
 | Provedor desconhecido, ou `api` sem chave | O sistema não inicia e diz o que falta no `.env` |
 | Claude Code ausente ou sem login, chave recusada, sem crédito ou limite atingido | `erro`, sem insistir, com a causa na tela |
 | Modelo recusa responder ou não cumpre o formato | Conta como resposta inválida; nenhum texto parcial é aproveitado |
-| Processo cai durante a análise | A lista oferece "Analisar" para o que não terminou |
+| Processo cai durante a análise | A tela da disputa oferece "Recomeçar a análise" |
 | Pedido não encontrado, ou falha ao buscá-lo no Stripe | A disputa já está salva e fica em `erro`, com a causa; uma nova análise procura de novo |
 | Duas análises ao mesmo tempo | Vale a mais nova; o resultado da antiga é descartado |
 | A data prometida passa depois de uma análise baseada nela | Aprovação e envio recusados até analisar de novo |
 | O Stripe já tem uma resposta que não é a nossa | Envio recusado, com aviso |
 | Falha no envio ao Stripe | Continua `aprovada`, com botão para reenviar |
-| Prazo vencido | Envio desabilitado e aviso na tela |
+| Dois envios ao mesmo tempo, em duas abas | O segundo é recusado enquanto o primeiro não termina |
+| Defesa com mais de 20.000 caracteres, o limite do Stripe | Aprovação recusada, e as frases continuam editáveis |
+| A análise falha depois de uma prova nova | A tela avisa que a prova está salva e entra na próxima análise |
+| O Contesta cai durante uma ação | A tela avisa e mantém o texto digitado |
+| Prazo vencido | Envio desabilitado e aviso na tela. Se a defesa já estava aprovada, o botão só confere se ela chegou ao Stripe a tempo |
 
 ## 11. Telas
 
-1. **Lista:** disputas por prazo, com valor, situação e recomendação.
+1. **Lista:** disputas por prazo, com valor, situação e recomendação, em qualquer largura de tela. As abertas ficam separadas das encerradas: enviadas, aceitas, de outro motivo ou com prazo vencido.
 2. **Disputa:** provas à esquerda e defesa à direita. Mostra bloqueadas com o motivo, o que falta, e os botões Adicionar prova, Editar, Aceitar a perda, e Aprovar e enviar.
+
+Um menu lateral mostra a fila por prazo, para ir de uma disputa a outra, e a conexão em uso. A lista abre com um resumo: quantas disputas esperam uma pessoa, o valor em jogo e o prazo mais curto.
+
+**Visual:** preto, branco e cinzas neutros, em modo claro e escuro. Sem cor, a atenção vem da forma: etiqueta invertida para prazo curto, contorno para erro ou envio pendente, caixa cinza para o motivo de um bloqueio e traço sob o trecho citado. Todo estado tem texto. O contraste mínimo do texto é 4,5.
 
 O botão de envio só aparece ativo quando há ao menos uma afirmação aprovada e nenhuma edição por verificar.
 
