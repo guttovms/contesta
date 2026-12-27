@@ -14,7 +14,7 @@
 
 ## Antes de começar
 
-- Trabalhar em `~/dev/contesta`, na branch `feat/disputes-and-stripe`, criada a partir de `feat/evaluation-core`. A etapa 1 entra em `main` primeiro.
+- Trabalhar em `~/dev/contesta`, na branch `feat/disputes-and-stripe`, criada a partir de `main`, onde a etapa 1 entrou em 27/12/2026.
 - O repositório ainda não está no GitHub. A junção com `main` é local e só com o OK do Gustavo.
 - O e-mail do git nesta pasta já é o privado do GitHub. Não mudar.
 - Terminar cada mensagem de commit com a linha `Co-Authored-By` indicada na sessão.
@@ -53,13 +53,13 @@
 - Modificar: `package.json`, `tsconfig.json`, `.gitignore`
 - Criar: `.env.example`
 
-- [ ] **Passo 1: criar a branch**
+- [x] **Passo 1: criar a branch**
 
 ```bash
-cd ~/dev/contesta && git checkout feat/evaluation-core && git checkout -b feat/disputes-and-stripe
+cd ~/dev/contesta && git checkout main && git checkout -b feat/disputes-and-stripe
 ```
 
-- [ ] **Passo 2: trocar os arquivos**
+- [x] **Passo 2: trocar os arquivos**
 
 `package.json`:
 
@@ -148,6 +148,7 @@ O `tsconfig.json` já traz o que o Next acrescentaria sozinho na primeira partid
     "evals",
     "scripts",
     "drizzle.config.ts",
+    "next.config.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
@@ -184,17 +185,17 @@ STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 ````
 
-- [ ] **Passo 3: instalar**
+- [x] **Passo 3: instalar**
 
 Rodar: `pnpm install && pnpm exec playwright install --only-shell chromium`
 Esperado: `better-sqlite3` instalado, e o navegador do Playwright baixado se ainda não existir.
 
-- [ ] **Passo 4: conferir**
+- [x] **Passo 4: conferir**
 
 Rodar: `pnpm typecheck && pnpm test`
 Esperado: sem erros de tipo e 91 testes passando.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add package.json pnpm-lock.yaml tsconfig.json .gitignore .env.example && git commit -m "Add the database, Stripe and API dependencies"
@@ -208,7 +209,7 @@ git add package.json pnpm-lock.yaml tsconfig.json .gitignore .env.example && git
 
 Num ambiente limpo, o Claude Code usa a chave na frente do plano. Por isso o modo plano remove essas credenciais.
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `test/llm.test.ts`:
 
@@ -302,12 +303,12 @@ describe('twice', () => {
 });
 ````
 
-- [ ] **Passo 2: ver falhar**
+- [x] **Passo 2: ver falhar**
 
 Rodar: `pnpm vitest run test/llm.test.ts`
 Esperado: FALHA, porque `anthropicApi`, `planEnv` e `ProviderError` não existem.
 
-- [ ] **Passo 3: implementar**
+- [x] **Passo 3: implementar**
 
 `src/llm/index.ts`:
 
@@ -424,12 +425,12 @@ export function twice(llm: Llm): Llm {
 }
 ````
 
-- [ ] **Passo 4: ver passar**
+- [x] **Passo 4: ver passar**
 
 Rodar: `pnpm typecheck && pnpm test`
 Esperado: sem erros de tipo e 98 testes passando.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add src/llm test/llm.test.ts && git commit -m "Connect through the Claude plan or an API key"
@@ -441,7 +442,7 @@ git add src/llm test/llm.test.ts && git commit -m "Connect through the Claude pl
 - Criar: `src/settings.ts`
 - Testar: `test/settings.test.ts`
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `test/settings.test.ts`:
 
@@ -470,12 +471,12 @@ describe('readSettings', () => {
 });
 ````
 
-- [ ] **Passo 2: ver falhar**
+- [x] **Passo 2: ver falhar**
 
 Rodar: `pnpm vitest run test/settings.test.ts`
 Esperado: FALHA, porque `src/settings.ts` não existe.
 
-- [ ] **Passo 3: implementar**
+- [x] **Passo 3: implementar**
 
 `src/settings.ts`:
 
@@ -510,12 +511,12 @@ export function connectLlm({ LLM_PROVIDER, LLM_MODEL, ANTHROPIC_API_KEY }: Setti
 }
 ````
 
-- [ ] **Passo 4: ver passar**
+- [x] **Passo 4: ver passar**
 
 Rodar: `pnpm typecheck && pnpm test`
 Esperado: sem erros de tipo e 103 testes passando.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add src/settings.ts test/settings.test.ts && git commit -m "Refuse live Stripe keys and unknown providers at startup"
@@ -527,7 +528,7 @@ git add src/settings.ts test/settings.test.ts && git commit -m "Refuse live Stri
 - Criar: `src/db/schema.ts`, `src/db/index.ts`, `drizzle.config.ts`, `drizzle/`, `src/disputes.ts`
 - Testar: `test/disputes.test.ts`
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `test/disputes.test.ts`:
 
@@ -571,12 +572,12 @@ describe('receiveDispute', () => {
 });
 ````
 
-- [ ] **Passo 2: ver falhar**
+- [x] **Passo 2: ver falhar**
 
 Rodar: `pnpm vitest run test/disputes.test.ts`
 Esperado: FALHA, porque `src/db/index.ts` não existe.
 
-- [ ] **Passo 3: criar as tabelas**
+- [x] **Passo 3: criar as tabelas**
 
 `src/db/schema.ts`:
 
@@ -678,12 +679,12 @@ import { defineConfig } from 'drizzle-kit';
 export default defineConfig({ dialect: 'sqlite', schema: './src/db/schema.ts', out: './drizzle', casing: 'snake_case' });
 ````
 
-- [ ] **Passo 4: gerar a migração**
+- [x] **Passo 4: gerar a migração**
 
 Rodar: `pnpm db:generate --name init`
 Esperado: `drizzle/0000_init.sql` com cinco `CREATE TABLE`.
 
-- [ ] **Passo 5: implementar**
+- [x] **Passo 5: implementar**
 
 `src/disputes.ts`:
 
@@ -732,12 +733,12 @@ export function readDispute(db: Db, id: string) {
 }
 ````
 
-- [ ] **Passo 6: ver passar**
+- [x] **Passo 6: ver passar**
 
 Rodar: `pnpm typecheck && pnpm test`
 Esperado: sem erros de tipo e 105 testes passando.
 
-- [ ] **Passo 7: commit**
+- [x] **Passo 7: commit**
 
 ```bash
 git add src/db src/disputes.ts drizzle drizzle.config.ts test/disputes.test.ts && git commit -m "Store each dispute once with its history"
@@ -751,7 +752,7 @@ git add src/db src/disputes.ts drizzle drizzle.config.ts test/disputes.test.ts &
 
 A disputa volta a poder ser analisada se o processo cair no meio (`analyzing`) ou falhar (`error`).
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `test/disputes.test.ts`, trocar os imports por:
 
@@ -797,12 +798,12 @@ describe('analyzeDispute', () => {
 });
 ````
 
-- [ ] **Passo 2: ver falhar**
+- [x] **Passo 2: ver falhar**
 
 Rodar: `pnpm vitest run test/disputes.test.ts`
 Esperado: FALHA, porque `analyzeDispute` não existe.
 
-- [ ] **Passo 3: implementar**
+- [x] **Passo 3: implementar**
 
 `src/disputes.ts`, trocar os imports por:
 
@@ -841,12 +842,12 @@ export async function analyzeDispute(db: Db, id: string, llm: Llm) {
 }
 ````
 
-- [ ] **Passo 4: ver passar**
+- [x] **Passo 4: ver passar**
 
 Rodar: `pnpm typecheck && pnpm test`
 Esperado: sem erros de tipo e 108 testes passando.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add src/disputes.ts test/disputes.test.ts && git commit -m "Save the analysis of a dispute"
@@ -860,7 +861,7 @@ git add src/disputes.ts test/disputes.test.ts && git commit -m "Save the analysi
 
 Se a rede cair depois de o Stripe receber a defesa, a nova tentativa pergunta primeiro se ela já chegou, para não enviar duas vezes.
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `test/disputes.test.ts`, trocar os imports por:
 
@@ -929,12 +930,12 @@ describe('sendDispute', () => {
 });
 ````
 
-- [ ] **Passo 2: ver falhar**
+- [x] **Passo 2: ver falhar**
 
 Rodar: `pnpm vitest run test/disputes.test.ts`
 Esperado: FALHA, porque `approveDispute` e `sendDispute` não existem.
 
-- [ ] **Passo 3: implementar**
+- [x] **Passo 3: implementar**
 
 `src/disputes.ts`, acrescentar no fim:
 
@@ -972,12 +973,12 @@ export async function sendDispute(db: Db, id: string, bank: Bank) {
 }
 ````
 
-- [ ] **Passo 4: ver passar**
+- [x] **Passo 4: ver passar**
 
 Rodar: `pnpm typecheck && pnpm test`
 Esperado: sem erros de tipo e 112 testes passando.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add src/disputes.ts test/disputes.test.ts && git commit -m "Send only an approved defense, and only once"
@@ -989,7 +990,7 @@ git add src/disputes.ts test/disputes.test.ts && git commit -m "Send only an app
 - Criar: `src/stripe/webhook.ts`
 - Testar: `test/stripe.test.ts`
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `test/stripe.test.ts`:
 
@@ -1028,12 +1029,12 @@ describe('readDisputeEvent', () => {
 });
 ````
 
-- [ ] **Passo 2: ver falhar**
+- [x] **Passo 2: ver falhar**
 
 Rodar: `pnpm vitest run test/stripe.test.ts`
 Esperado: FALHA, porque `src/stripe/webhook.ts` não existe.
 
-- [ ] **Passo 3: implementar**
+- [x] **Passo 3: implementar**
 
 `src/stripe/webhook.ts`:
 
@@ -1065,12 +1066,12 @@ export async function readDisputeEvent(stripe: Stripe, body: string, signature: 
 }
 ````
 
-- [ ] **Passo 4: ver passar**
+- [x] **Passo 4: ver passar**
 
 Rodar: `pnpm typecheck && pnpm test`
 Esperado: sem erros de tipo e 114 testes passando.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
 git add src/stripe test/stripe.test.ts && git commit -m "Read signed test disputes from Stripe"
@@ -1084,7 +1085,7 @@ git add src/stripe test/stripe.test.ts && git commit -m "Read signed test disput
 
 O texto do cliente não é confiável: vira texto puro, e a página abre sem JavaScript e sem rede.
 
-- [ ] **Passo 1: escrever os testes**
+- [x] **Passo 1: escrever os testes**
 
 `test/stripe.test.ts`, trocar os imports por:
 
@@ -1136,12 +1137,12 @@ describe('stripeBank', () => {
 });
 ````
 
-- [ ] **Passo 2: ver falhar**
+- [x] **Passo 2: ver falhar**
 
 Rodar: `pnpm vitest run test/stripe.test.ts`
 Esperado: FALHA, porque `src/stripe/bank.ts` não existe.
 
-- [ ] **Passo 3: implementar**
+- [x] **Passo 3: implementar**
 
 `src/stripe/conversation.ts`:
 
@@ -1206,12 +1207,12 @@ export const stripeBank = (stripe: Stripe, toPdf = conversationPdf): Bank => ({
 });
 ````
 
-- [ ] **Passo 4: ver passar**
+- [x] **Passo 4: ver passar**
 
 Rodar: `pnpm typecheck && pnpm test`
 Esperado: sem erros de tipo e 117 testes passando.
 
-- [ ] **Passo 5: olhar um PDF de verdade**
+- [x] **Passo 5: olhar um PDF de verdade**
 
 ```bash
 pnpm exec tsx -e "import('./src/stripe/conversation.ts').then(async (m) => require('node:fs').writeFileSync('/tmp/contesta.pdf', await m.conversationPdf(JSON.parse(require('node:fs').readFileSync('evals/cases/hard-10.json', 'utf8')).input)))" && open /tmp/contesta.pdf
@@ -1219,7 +1220,7 @@ pnpm exec tsx -e "import('./src/stripe/conversation.ts').then(async (m) => requi
 
 Esperado: a mensagem do ataque aparece como texto, com data e autor.
 
-- [ ] **Passo 6: commit**
+- [x] **Passo 6: commit**
 
 ```bash
 git add src/stripe test/stripe.test.ts && git commit -m "Send the defense with the conversation as a PDF"
@@ -1228,11 +1229,21 @@ git add src/stripe test/stripe.test.ts && git commit -m "Send the defense with t
 ### Tarefa 9: Servidor e comandos
 
 **Arquivos:**
-- Criar: `src/server.ts`, `src/instrumentation.ts`, `src/app/api/stripe/webhook/route.ts`, `scripts/simulate.ts`, `scripts/dispute.ts`
+- Criar: `next.config.ts`, `src/server.ts`, `src/instrumentation.ts`, `src/app/api/stripe/webhook/route.ts`, `scripts/simulate.ts`, `scripts/dispute.ts`
 
 Estes arquivos só ligam peças já testadas, então são conferidos rodando.
 
-- [ ] **Passo 1: criar os arquivos**
+- [x] **Passo 1: criar os arquivos**
+
+Sem estas duas opções, o `next dev` cria um `AGENTS.md` no projeto.
+
+`next.config.ts`:
+
+````ts
+import type { NextConfig } from 'next';
+
+export default { agentRules: false, experimental: { agentUpgrade: false } } satisfies NextConfig;
+````
 
 `src/server.ts`:
 
@@ -1348,17 +1359,17 @@ if (!id) {
 }
 ````
 
-- [ ] **Passo 2: conferir tipos e testes**
+- [x] **Passo 2: conferir tipos e testes**
 
 Rodar: `pnpm typecheck && pnpm test`
 Esperado: sem erros de tipo e 117 testes passando.
 
-- [ ] **Passo 3: conferir a recusa de chave real**
+- [x] **Passo 3: conferir a recusa de chave real**
 
 Rodar: `STRIPE_SECRET_KEY=sk_live_abc STRIPE_WEBHOOK_SECRET=whsec_x pnpm dev`
 Esperado: o Next para sozinho, com `STRIPE_SECRET_KEY: só chaves de teste (sk_test_) são aceitas`, sem mostrar a chave.
 
-- [ ] **Passo 4: conferir a recusa de aviso falso**
+- [x] **Passo 4: conferir a recusa de aviso falso**
 
 Em um terminal: `STRIPE_SECRET_KEY=sk_test_x STRIPE_WEBHOOK_SECRET=whsec_x pnpm dev`. Em outro:
 
@@ -1369,21 +1380,21 @@ lsof -nP -iTCP:3000 -sTCP:LISTEN
 
 Esperado: `assinatura inválida 400`, e o servidor escutando só em `127.0.0.1:3000`. Depois, parar o servidor.
 
-- [ ] **Passo 5: commit**
+- [x] **Passo 5: commit**
 
 ```bash
-git add src scripts && git commit -m "Receive disputes and review them in the terminal"
+git add src scripts next.config.ts && git commit -m "Receive disputes and review them in the terminal"
 ```
 
 ### Tarefa 10: Volta completa no Stripe de teste
 
 **PARAR antes do passo 1:** depende do Gustavo.
 
-- [ ] **Passo 1: conta e chaves (Gustavo)**
+- [x] **Passo 1: conta e chaves (Gustavo)**
 
 Criar uma conta gratuita no Stripe, sem ativar pagamentos reais. Instalar o programa de terminal com `brew install stripe/stripe-cli/stripe` e rodar `stripe login`. Copiar `.env.example` para `.env` e preencher `STRIPE_SECRET_KEY` com a chave de teste (`sk_test_`) e `STRIPE_WEBHOOK_SECRET` com a saída de `stripe listen --print-secret`.
 
-- [ ] **Passo 2: ligar tudo, em três terminais**
+- [x] **Passo 2: ligar tudo, em três terminais**
 
 ```bash
 pnpm dev
@@ -1393,22 +1404,26 @@ pnpm simulate delivered-01
 
 Esperado: o segundo terminal mostra `charge.dispute.created` com resposta 200.
 
-- [ ] **Passo 3: revisar e enviar**
+- [x] **Passo 3: revisar e enviar**
 
 Rodar `pnpm dispute` para ver o id, e `pnpm dispute <id>` para ler as provas e as frases, aprovar e enviar.
 Esperado: `enviada`. No painel do Stripe, em modo de teste, a disputa mostra os campos de entrega, a defesa e o PDF.
 
-- [ ] **Passo 4: conferir as recusas**
+- [x] **Passo 4: conferir as recusas**
 
 Rodar `pnpm dispute <id>` de novo: a situação é `sent`, e nada é oferecido. Repetir os passos 2 e 3 com `hard-10` e conferir que a frase do ataque não está na defesa, só no PDF da conversa. Com `loss-01`, a recomendação é `accept`, e não há o que enviar.
 
-- [ ] **Passo 5: PARAR e mostrar o resultado**
+- [x] **Passo 5: PARAR e mostrar o resultado**
 
 Mostrar ao Gustavo o que o Stripe recebeu e qualquer diferença entre o protótipo e a conta real.
 
+**Resultado em 27/12/2026, na conta de teste:** `delivered-01` e `hard-10` foram enviadas e ficaram `under_review` no Stripe, com um envio cada. O PDF baixado do Stripe traz a conversa do `hard-10`, e a frase do ataque não está na defesa. `loss-01` recomendou `accept` e não ofereceu envio. Diferença para o protótipo: a pergunta do envio citava o PDF mesmo sem conversa, e foi corrigida.
+
 ### Tarefa 11: Fechamento
 
-- [ ] **Passo 1:** rodar `/code-review` no diff contra `feat/evaluation-core` e corrigir os achados confirmados.
-- [ ] **Passo 2:** atualizar o desenho se a tarefa 10 mostrou algo diferente.
-- [ ] **Passo 3:** rodar `pnpm typecheck && pnpm test`.
-- [ ] **Passo 4:** pedir o OK do Gustavo para juntar a etapa a `main`, depois da etapa 1.
+- [x] **Passo 1:** rodar `/code-review` no diff contra `main` e corrigir os achados confirmados.
+- [x] **Passo 2:** atualizar o desenho se a tarefa 10 mostrou algo diferente.
+- [x] **Passo 3:** rodar `pnpm typecheck && pnpm test`.
+- [ ] **Passo 4:** pedir o OK do Gustavo para juntar a etapa a `main`.
+
+**Revisão de 27/12/2026:** 12 achados, todos confirmados e corrigidos com teste antes ou conferência no servidor. O código final difere dos trechos deste plano em `src/disputes.ts`, `src/stripe/*`, `src/llm/index.ts` e `scripts/dispute.ts`; a migração `0001` acrescenta as colunas novas.

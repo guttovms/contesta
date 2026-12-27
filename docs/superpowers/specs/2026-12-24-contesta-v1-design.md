@@ -55,7 +55,7 @@ O projeto não oferece login do Claude, não guarda credencial do plano e não u
 
 ## 5. Dados
 
-- **Disputa:** id do Stripe, pedido, valor, moeda, motivo, prazo, situação, recomendação.
+- **Disputa:** id do Stripe, pagamento, pedido, valor, moeda, motivo, prazo, situação, recomendação, número da última análise e cópia do pedido usada nela. A aprovação vale só para a análise mostrada, e o envio usa essa cópia.
 - **Pedido:** produto, valor, cliente, endereço de entrega, data da compra, data prometida, reembolso.
 - **Prova:** número (E1, E2...), tipo (`pedido`, `rastreio`, `mensagem`, `reembolso`), data, texto e campos estruturados.
 - **Afirmação:** texto, provas citadas, trechos citados, resultado da verificação, quem liberou.
@@ -114,7 +114,7 @@ Limite conhecido: a verificação por código não entende sentido, e a segunda 
 - Mensagens de clientes são dados não confiáveis: entram delimitadas, e a instrução manda não seguir ordens contidas nelas.
 - O LLM não tem ferramentas, só devolve dados em formato fixo validado por Zod, e não aciona o envio.
 - Só chaves de teste do Stripe são aceitas. O sistema não inicia com chave real e recusa eventos com `livemode: true`.
-- A API paga só é usada com `LLM_PROVIDER=api`; ter uma chave no `.env` não basta. No modo `plan`, o Claude Code é chamado sem as credenciais que passariam na frente da assinatura (chave, token e provedores de nuvem), para ninguém ser cobrado sem perceber.
+- A API paga só é usada com `LLM_PROVIDER=api`; ter uma chave no `.env` não basta. No modo `plan`, o Claude Code é chamado sem nenhuma variável `ANTHROPIC_*` ou `CLAUDE_CODE_USE_*`, que passariam na frente da assinatura, para ninguém ser cobrado sem perceber.
 - Segredos ficam em `.env`, fora do git. Todos os dados dos casos são fictícios. Nenhum código ou dado da MXM é usado.
 - Sem login, o sistema só atende em `127.0.0.1`.
 
@@ -122,12 +122,15 @@ Limite conhecido: a verificação por código não entende sentido, e a segunda 
 
 | Falha | O que acontece |
 |---|---|
-| LLM fora do ar ou resposta inválida | Duas tentativas; depois `erro`, com botão para tentar de novo |
+| LLM fora do ar, sem conexão ou resposta inválida | Duas tentativas; depois `erro`, com botão para tentar de novo |
 | Provedor desconhecido, ou `api` sem chave | O sistema não inicia e diz o que falta no `.env` |
 | Claude Code ausente ou sem login, chave recusada, sem crédito ou limite atingido | `erro`, sem insistir, com a causa na tela |
 | Modelo recusa responder ou não cumpre o formato | Conta como resposta inválida; nenhum texto parcial é aproveitado |
 | Processo cai durante a análise | A lista oferece "Analisar" para o que não terminou |
-| Pedido não encontrado | Disputa salva, com aviso para adicionar provas |
+| Pedido não encontrado, ou falha ao buscá-lo no Stripe | A disputa já está salva e fica em `erro`, com a causa; uma nova análise procura de novo |
+| Duas análises ao mesmo tempo | Vale a mais nova; o resultado da antiga é descartado |
+| A data prometida passa depois de uma análise baseada nela | Aprovação e envio recusados até analisar de novo |
+| O Stripe já tem uma resposta que não é a nossa | Envio recusado, com aviso |
 | Falha no envio ao Stripe | Continua `aprovada`, com botão para reenviar |
 | Prazo vencido | Envio desabilitado e aviso na tela |
 
