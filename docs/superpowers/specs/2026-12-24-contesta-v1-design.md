@@ -115,7 +115,7 @@ Limite conhecido: a verificação por código não entende sentido, e a segunda 
 - O LLM não tem ferramentas, só devolve dados em formato fixo validado por Zod, e não aciona o envio.
 - Só chaves de teste do Stripe são aceitas. O sistema não inicia com chave real e recusa eventos com `livemode: true`.
 - A API paga só é usada com `LLM_PROVIDER=api`; ter uma chave no `.env` não basta. No modo `plan`, o Claude Code é chamado sem nenhuma variável `ANTHROPIC_*` ou `CLAUDE_CODE_USE_*`, que passariam na frente da assinatura, para ninguém ser cobrado sem perceber.
-- Segredos ficam em `.env`, fora do git. Todos os dados dos casos são fictícios. Nenhum código ou dado da MXM é usado.
+- Segredos ficam em `.env`, fora do git. Todos os dados dos casos são fictícios. Nenhum código ou dado de empresas onde o autor trabalhou é usado.
 - Sem login, o sistema só atende em `127.0.0.1`.
 
 ## 10. Erros
