@@ -9,7 +9,6 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "simulate": "tsx scripts/simulate.ts",
-    "dispute": "tsx scripts/dispute.ts",
     "eval": "tsx evals/run.ts",
     "eval:cases": "tsx evals/review.ts"
   },

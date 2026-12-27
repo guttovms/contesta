@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Db, openDb } from '../src/db/index.ts';
-import { analyzeDispute, approveDispute, type Bank, type IncomingDispute, readDispute, receiveDispute, saveOrder, sendDispute } from '../src/disputes.ts';
+import { approveDispute, type Bank, type IncomingDispute, listDisputes, readDispute, receiveDispute, saveOrder, sendDispute, startAnalysis } from '../src/disputes.ts';
 import { type Llm, ProviderError } from '../src/llm/index.ts';
-import { defenseSchema } from '../src/llm/prompts.ts';
 import { input, shipment } from './fixtures.ts';
+import { answers, claim } from './helpers.ts';
 
 const { today: _, ...file } = input({ shipments: [shipment([{}])] });
 const incoming = (over: Partial<IncomingDispute> = {}): IncomingDispute => ({
@@ -15,9 +15,7 @@ const incoming = (over: Partial<IncomingDispute> = {}): IncomingDispute => ({
   dueBy: '2999-01-01T00:00:00.000Z',
   ...over,
 });
-const claim = (text: string, quote: string) => ({ text, citations: [{ evidence_id: 'E2', quote }] });
-const writes = (...claims: object[]) => (async (schema: unknown) => (schema === defenseSchema ? { claims } : { supported: true, reason: '' })) as unknown as Llm;
-const good = writes(claim('Delivered on 2026-12-09.', 'delivered, ZIP 78701'), claim('Signed by Jane.', 'signed'));
+const good = answers([claim('Delivered on 2026-12-09.', 'delivered, ZIP 78701'), claim('Signed by Jane.', 'signed')]);
 const bank = (over: Partial<Bank> = {}) => ({ alreadySent: vi.fn(async () => false), send: vi.fn(async () => {}), ...over });
 
 let db: Db;
@@ -29,7 +27,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 const events = () => readDispute(db, 'du_1').history.map((h) => h.event);
-const analyzeWith = (llm: Llm, findOrder = async (): Promise<string | null> => '1042') => analyzeDispute(db, 'du_1', llm, findOrder);
+const analyzeWith = async (llm: Llm, findOrder = async (): Promise<string | null> => '1042') => startAnalysis(db, 'du_1', llm, findOrder)();
 const approve = () => approveDispute(db, 'du_1', readDispute(db, 'du_1').analysisId);
 
 describe('receiveDispute', () => {
@@ -45,7 +43,21 @@ describe('receiveDispute', () => {
   });
 });
 
-describe('analyzeDispute', () => {
+describe('listDisputes', () => {
+  it('puts the closest deadline first and the ones without a deadline last', async () => {
+    receiveDispute(db, incoming({ id: 'none', dueBy: null }));
+    receiveDispute(db, incoming({ id: 'late', dueBy: '2999-02-01T00:00:00.000Z' }));
+    receiveDispute(db, incoming());
+    await analyzeWith(good);
+    expect(listDisputes(db).map((d) => [d.id, d.status, d.order?.order.product])).toEqual([
+      ['du_1', 'ready', 'Ceramic mug set'],
+      ['late', 'received', undefined],
+      ['none', 'received', undefined],
+    ]);
+  });
+});
+
+describe('startAnalysis', () => {
   it('saves the order, the evidence, the recommendation and every claim', async () => {
     receiveDispute(db, incoming());
     await analyzeWith(good);
@@ -97,11 +109,11 @@ describe('approveDispute', () => {
   it('needs an analysis, a verified claim and time left', async () => {
     receiveDispute(db, incoming());
     expect(approve).toThrow('não pode ser aprovada');
-    await analyzeWith(writes(claim('Signed by Jane.', 'signed')));
+    await analyzeWith(answers([claim('Signed by Jane.', 'signed')]));
     expect(approve).toThrow('nenhuma afirmação');
 
     receiveDispute(db, incoming({ id: 'du_2', dueBy: '2020-01-01T00:00:00.000Z' }));
-    await analyzeDispute(db, 'du_2', good, async () => '1042');
+    await startAnalysis(db, 'du_2', good, async () => '1042')();
     expect(() => approveDispute(db, 'du_2', readDispute(db, 'du_2').analysisId)).toThrow('o prazo venceu');
   });
 
@@ -165,7 +177,7 @@ describe('sendDispute', () => {
     saveOrder(db, { ...file, shipments: [shipment([{ date: '2026-12-08', status: 'in_transit', text: 'Departed' }])] });
     at('2026-12-12');
     receiveDispute(db, incoming());
-    await analyzeWith(writes(claim('In transit.', 'in transit')));
+    await analyzeWith(answers([claim('In transit.', 'in transit')]));
     expect(readDispute(db, 'du_1').recommendation?.rule).toBe(7);
     approve();
     at('2026-12-13');
