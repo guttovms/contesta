@@ -14,12 +14,15 @@ export const orders = sqliteTable('orders', {
 
 export const disputes = sqliteTable('disputes', {
   id: text().primaryKey(),
+  paymentId: text(),
   orderId: text().references(() => orders.id),
   amount: integer().notNull(),
   currency: text().notNull(),
   reason: text().notNull(),
   dueBy: text(),
   status: text({ enum: STATUSES }).notNull(),
+  analysisId: text(),
+  file: text({ mode: 'json' }).$type<OrderFile>(),
   recommendation: text({ mode: 'json' }).$type<Recommendation>(),
   error: text(),
 });

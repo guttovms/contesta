@@ -5,7 +5,7 @@ const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCode
 
 export const conversationHtml = ({ order, messages }: OrderFile) => `<!doctype html>
 <meta charset="utf-8">
-<style>body { font: 14px sans-serif } p { white-space: pre-wrap } h2 { font-size: 14px; margin-bottom: 0 }</style>
+<style>body { font: 14px sans-serif } h1, p { overflow-wrap: anywhere } p { white-space: pre-wrap } h2 { font-size: 14px; margin-bottom: 0 }</style>
 <h1>Messages about order ${escape(order.id)}</h1>
 ${messages.map((m) => `<h2>${m.date}, ${m.from}</h2>\n<p>${escape(m.text)}</p>`).join('\n')}`;
 

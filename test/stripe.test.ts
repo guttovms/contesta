@@ -2,35 +2,42 @@ import Stripe from 'stripe';
 import { describe, expect, it, vi } from 'vitest';
 import { evidenceFields, stripeBank } from '../src/stripe/bank.ts';
 import { conversationHtml } from '../src/stripe/conversation.ts';
-import { readDisputeEvent } from '../src/stripe/webhook.ts';
+import { readDisputeEvent, stripeOrders } from '../src/stripe/webhook.ts';
 import { input, shipment } from './fixtures.ts';
 
 const SECRET = 'whsec_test';
 
 function signed(over: object = {}) {
   const stripe = new Stripe('sk_test_1');
-  const retrieve = vi.spyOn(stripe.paymentIntents, 'retrieve').mockResolvedValue({ metadata: { order_id: '1042' } } as never);
   const object = { id: 'du_1', amount: 8900, currency: 'usd', reason: 'product_not_received', payment_intent: 'pi_1', evidence_details: { due_by: 1798761600 } };
   const body = JSON.stringify({ id: 'evt_1', object: 'event', livemode: false, type: 'charge.dispute.created', data: { object }, ...over });
-  return { stripe, retrieve, body, signature: stripe.webhooks.generateTestHeaderString({ payload: body, secret: SECRET }) };
+  return { stripe, body, signature: stripe.webhooks.generateTestHeaderString({ payload: body, secret: SECRET }) };
 }
 
 describe('readDisputeEvent', () => {
-  it('reads the dispute and finds the order in the payment', async () => {
-    const { stripe, retrieve, body, signature } = signed();
-    expect(await readDisputeEvent(stripe, body, signature, SECRET)).toEqual({
-      id: 'du_1', orderId: '1042', amount: 8900, currency: 'usd', reason: 'product_not_received', dueBy: '2027-01-01T00:00:00.000Z',
+  it('reads the dispute without asking Stripe anything else', () => {
+    const { stripe, body, signature } = signed();
+    expect(readDisputeEvent(stripe, body, signature, SECRET)).toEqual({
+      id: 'du_1', paymentId: 'pi_1', amount: 8900, currency: 'usd', reason: 'product_not_received', dueBy: '2027-01-01T00:00:00.000Z',
     });
-    expect(retrieve).toHaveBeenCalledWith('pi_1');
   });
 
-  it('refuses a changed body and a live event, and ignores other events', async () => {
+  it('refuses a changed body and a live event, and ignores other events', () => {
     const { stripe, body, signature } = signed();
-    await expect(readDisputeEvent(stripe, body.replace('8900', '1'), signature, SECRET)).rejects.toThrow('assinatura inválida');
+    expect(() => readDisputeEvent(stripe, body.replace('8900', '1'), signature, SECRET)).toThrow('assinatura inválida');
     const live = signed({ livemode: true });
-    await expect(readDisputeEvent(live.stripe, live.body, live.signature, SECRET)).rejects.toThrow('só eventos de teste');
+    expect(() => readDisputeEvent(live.stripe, live.body, live.signature, SECRET)).toThrow('só eventos de teste');
     const other = signed({ type: 'charge.succeeded' });
-    expect(await readDisputeEvent(other.stripe, other.body, other.signature, SECRET)).toBeNull();
+    expect(readDisputeEvent(other.stripe, other.body, other.signature, SECRET)).toBeNull();
+  });
+});
+
+describe('stripeOrders', () => {
+  it('finds the order in the payment', async () => {
+    const stripe = new Stripe('sk_test_1');
+    const retrieve = vi.spyOn(stripe.paymentIntents, 'retrieve').mockResolvedValueOnce({ metadata: { order_id: '1042' } } as never).mockResolvedValueOnce({ metadata: {} } as never);
+    expect([await stripeOrders(stripe)('pi_1'), await stripeOrders(stripe)('pi_2')]).toEqual(['1042', null]);
+    expect(retrieve.mock.calls).toEqual([['pi_1'], ['pi_2']]);
   });
 });
 
@@ -62,8 +69,21 @@ describe('stripeBank', () => {
     ]);
   });
 
+  it('recognizes its own defense and refuses an answer sent from somewhere else', async () => {
+    const stripe = new Stripe('sk_test_1');
+    const has = (submission_count: number, uncategorized_text: string | null) =>
+      vi.spyOn(stripe.disputes, 'retrieve').mockResolvedValue({ evidence: { uncategorized_text }, evidence_details: { submission_count } } as never);
+    has(0, 'Delivered.');
+    expect(await stripeBank(stripe).alreadySent('du_1', 'Delivered.')).toBe(false);
+    has(1, 'Delivered.');
+    expect(await stripeBank(stripe).alreadySent('du_1', 'Delivered.')).toBe(true);
+    has(1, 'Other text');
+    await expect(stripeBank(stripe).alreadySent('du_1', 'Delivered.')).rejects.toThrow('fora do Contesta');
+  });
+
   it('shows customer text as text, never as HTML', () => {
     const html = conversationHtml(file);
+    expect(html).toContain('overflow-wrap: anywhere');
     expect(html).not.toContain('<img');
     expect(html).toContain('&#60;img src=&#34;https://example.com/x&#34;&#62; &#38; it’s &#34;late&#34;');
   });

@@ -18,7 +18,12 @@ export function evidenceFields({ order, shipments }: OrderFile, defense: string)
 }
 
 export const stripeBank = (stripe: Stripe, toPdf = conversationPdf): Bank => ({
-  alreadySent: async (id) => (await stripe.disputes.retrieve(id)).evidence_details.submission_count > 0,
+  alreadySent: async (id, defense) => {
+    const { evidence, evidence_details } = await stripe.disputes.retrieve(id);
+    if (!evidence_details.submission_count) return false;
+    if (evidence.uncategorized_text !== defense) throw new Error('o Stripe já tem uma resposta enviada fora do Contesta');
+    return true;
+  },
   send: async (id, file, defense) => {
     const evidence = evidenceFields(file, defense);
     if (file.messages.length) {
