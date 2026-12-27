@@ -160,3 +160,7 @@ TypeScript, Next.js, React, SQLite with Drizzle, Zod, the Stripe SDK, Playwright
 pnpm test        # needs no model, no Stripe account and no .env
 pnpm typecheck
 ```
+
+## License
+
+[MIT](LICENSE)
