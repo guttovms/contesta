@@ -22,7 +22,7 @@ if (!id) {
   for (const c of dispute.claims) console.log(`[${c.status}] ${c.text}${c.reason ? `\n    motivo: ${c.reason}` : ''}`);
 
   if (dispute.status === 'ready' && dispute.claims.some((c) => c.status === 'ok') && (await yes('\nAprovar as afirmações com [ok]?'))) approveDispute(db, id);
-  if (readDispute(db, id).status === 'approved' && (await yes('Enviar ao Stripe, com a conversa inteira com o cliente em PDF? O envio é definitivo.'))) {
+  if (readDispute(db, id).status === 'approved' && (await yes(`Enviar ao Stripe${dispute.file?.messages.length ? ', com a conversa inteira com o cliente em PDF' : ''}? O envio é definitivo.`))) {
     await sendDispute(db, id, stripeBank(stripe));
     console.log('enviada');
   }
