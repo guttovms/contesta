@@ -131,7 +131,7 @@ export function Review({ dispute, trackings, hasOrder, overdue }: { dispute: Dis
               : 'O prazo desta disputa venceu. Não dá mais para responder.'}
           </Notice>
         )}
-        {status === 'analyzing' && <Notice>Lendo as provas e escrevendo a defesa. Leva cerca de 15 segundos.</Notice>}
+        {status === 'analyzing' && <Notice>Lendo as provas e escrevendo a defesa. Pode levar até 30 segundos.</Notice>}
         {status === 'unsupported' && <Notice>O Contesta só responde disputas de produto não recebido. Responda esta pelo painel do Stripe.</Notice>}
         {(problem ?? error) && <Notice>{problem ?? error ?? ''}</Notice>}
         {unreadProof && <Notice>A prova que você adicionou está salva e entra na próxima análise.</Notice>}
