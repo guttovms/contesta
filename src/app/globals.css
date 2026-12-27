@@ -281,6 +281,10 @@ button:disabled {
   border-top: 1px solid var(--slate);
 }
 
+.decision:empty {
+  display: none;
+}
+
 summary {
   width: fit-content;
   font-weight: 600;
