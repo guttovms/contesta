@@ -139,6 +139,10 @@ Limite conhecido: a verificação por código não entende sentido, e a segunda 
 1. **Lista:** disputas por prazo, com valor, situação e recomendação.
 2. **Disputa:** provas à esquerda e defesa à direita. Mostra bloqueadas com o motivo, o que falta, e os botões Adicionar prova, Editar, Aceitar a perda, e Aprovar e enviar.
 
+Um menu lateral mostra a fila por prazo, para ir de uma disputa a outra, e a conexão em uso. A lista abre com um resumo: quantas disputas esperam uma pessoa, o valor em jogo e o prazo mais curto.
+
+**Visual:** preto, branco e cinzas neutros, em modo claro e escuro. Sem cor, a atenção vem da forma: etiqueta invertida para prazo curto, contorno para erro ou envio pendente, caixa cinza para o motivo de um bloqueio e traço sob o trecho citado. Todo estado tem texto. O contraste mínimo do texto é 4,5.
+
 O botão de envio só aparece ativo quando há ao menos uma afirmação aprovada e nenhuma edição por verificar.
 
 ## 12. Stripe

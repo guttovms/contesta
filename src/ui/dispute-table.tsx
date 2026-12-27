@@ -1,5 +1,7 @@
 import type { listDisputes } from '../disputes.ts';
-import { ACTION, deadline, money, situation } from './labels.ts';
+import { ActionIcon } from './action-icon.tsx';
+import { ACTION, deadline, money } from './labels.ts';
+import { StatusPill } from './pill.tsx';
 
 export function DisputeTable({ disputes, closed = false }: { disputes: ReturnType<typeof listDisputes>; closed?: boolean }) {
   return (
@@ -23,9 +25,21 @@ export function DisputeTable({ disputes, closed = false }: { disputes: ReturnTyp
                 <small>{order ? `${order.order.customer}, pedido ${order.order.id}` : id}</small>
               </td>
               <td className="number">{money(amount, currency)}</td>
-              {!closed && <td>{due.close ? <strong className="attention">{due.text}</strong> : due.text}</td>}
-              <td>{situation(status, dueBy)}</td>
-              <td>{recommendation && ACTION[recommendation.action]}</td>
+              {!closed && (
+                <td>
+                  <span className={due.close ? 'due alert' : 'due'}>{due.text}</span>
+                </td>
+              )}
+              <td className="state">
+                <StatusPill status={status} dueBy={dueBy} />
+              </td>
+              <td className="advice">
+                {recommendation && (
+                  <span className="with-icon">
+                    <ActionIcon action={recommendation.action} size={15} /> {ACTION[recommendation.action]}
+                  </span>
+                )}
+              </td>
             </tr>
           );
         })}

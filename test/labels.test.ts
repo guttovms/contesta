@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { STATUSES } from '../src/status.ts';
 import { highlight } from '../src/ui/highlight.ts';
-import { deadline, isClosed, situation } from '../src/ui/labels.ts';
+import { deadline, isClosed, needsYou, situation } from '../src/ui/labels.ts';
 
 const marked = (text: string, quotes: string[]) => highlight(text, quotes).map((p) => (p.marked ? `[${p.text}]` : p.text)).join('');
 
@@ -18,13 +19,13 @@ describe('highlight', () => {
 describe('deadline', () => {
   const now = new Date('2026-12-15T12:00:00');
   it.each([
-    [null, 'Sem prazo', false],
-    ['2026-12-15T11:00:00', 'Venceu em 15 de dez.', true],
-    ['2026-12-16T11:00:00', 'Vence em menos de um dia, 16 de dez.', true],
-    ['2026-12-16T13:00:00', 'Vence em 1 dia, 16 de dez.', true],
-    ['2026-12-18T13:00:00', 'Vence em 3 dias, 18 de dez.', false],
-  ])('%s: %s', (dueBy, text, close) => {
-    expect(deadline(dueBy, now)).toEqual({ text, close });
+    [null, 'Sem prazo', '', false],
+    ['2026-12-15T11:00:00', 'Venceu em 15 de dez.', 'Venceu', true],
+    ['2026-12-16T11:00:00', 'Menos de 1 dia, 16 de dez.', 'Menos de 1 dia', true],
+    ['2026-12-16T13:00:00', '1 dia, 16 de dez.', '1 dia', true],
+    ['2026-12-18T13:00:00', '3 dias, 18 de dez.', '3 dias', false],
+  ])('%s: %s', (dueBy, text, left, close) => {
+    expect(deadline(dueBy, now)).toEqual({ text, left, close });
   });
 });
 
@@ -33,6 +34,10 @@ describe('situation', () => {
   it('closes what was finished here or can no longer be answered', () => {
     expect([isClosed('sent', null), isClosed('accepted', null), isClosed('ready', past)]).toEqual([true, true, true]);
     expect([isClosed('ready', null), isClosed('unsupported', null)]).toEqual([false, false]);
+  });
+
+  it('waits for a person in every open situation, except while analyzing', () => {
+    expect(STATUSES.filter(needsYou)).toEqual(['received', 'ready', 'approved', 'error', 'unsupported']);
   });
 
   it('says when the deadline passed, except for what was finished', () => {

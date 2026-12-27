@@ -1,5 +1,6 @@
 'use client';
 
+import { Plus } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { addProof } from './actions.ts';
 import type { Run } from './review.tsx';
@@ -11,7 +12,9 @@ export function AddProof({ id, trackings, pending, run }: { id: string; tracking
   const [type, setType] = useState<string>(trackings.length ? 'event' : 'shipment');
   return (
     <details ref={details} className="add">
-      <summary>Adicionar prova</summary>
+      <summary>
+        <Plus size={15} /> Adicionar prova
+      </summary>
       <form
         onSubmit={(event) => {
           event.preventDefault();

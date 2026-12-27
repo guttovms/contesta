@@ -19,6 +19,12 @@ export const isClosed = (status: Status, dueBy: string | null) => FINISHED.inclu
 export const situation = (status: Status, dueBy: string | null) =>
   isOverdue(dueBy) && !FINISHED.includes(status) && status !== 'unsupported' ? 'Prazo vencido' : STATUS[status];
 
+export const MODEL = { sonnet: 'Claude Sonnet', haiku: 'Claude Haiku' };
+
+const WAITING: Status[] = ['received', 'ready', 'approved', 'error', 'unsupported'];
+
+export const needsYou = (status: Status) => WAITING.includes(status);
+
 export const ACTION: Record<Recommendation['action'], string> = { contest: 'Contestar', gather: 'Buscar mais provas', accept: 'Aceitar a perda' };
 
 export const RULE: Record<number, string> = {
@@ -53,12 +59,12 @@ export const dateTime = (iso: string) => new Intl.DateTimeFormat('pt-BR', { date
 
 const DAY = 86_400_000;
 
-export function deadline(dueBy: string | null, now = new Date()): { text: string; close: boolean } {
-  if (!dueBy) return { text: 'Sem prazo', close: false };
+export function deadline(dueBy: string | null, now = new Date()): { text: string; left: string; close: boolean } {
+  if (!dueBy) return { text: 'Sem prazo', left: '', close: false };
   const due = new Date(dueBy);
   const day = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' }).format(due);
-  if (isOverdue(dueBy, now)) return { text: `Venceu em ${day}`, close: true };
+  if (isOverdue(dueBy, now)) return { text: `Venceu em ${day}`, left: 'Venceu', close: true };
   const days = Math.floor((due.getTime() - now.getTime()) / DAY);
-  const left = days === 0 ? 'Vence em menos de um dia' : days === 1 ? 'Vence em 1 dia' : `Vence em ${days} dias`;
-  return { text: `${left}, ${day}`, close: days < 3 };
+  const left = days === 0 ? 'Menos de 1 dia' : days === 1 ? '1 dia' : `${days} dias`;
+  return { text: `${left}, ${day}`, left, close: days < 3 };
 }

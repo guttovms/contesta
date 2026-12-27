@@ -57,6 +57,12 @@ describe('Review', () => {
     expect(['Reabrir e analisar', 'Aceitar a perda', 'Aprovar e enviar'].map((name) => button(html, name))).toEqual(['on', null, null]);
   });
 
+  it('puts the way back first in every confirmation, so that a stray Enter does nothing', async () => {
+    await analyze([ok]);
+    const dialogs = show().split('<dialog').slice(1);
+    expect(dialogs.map((html) => html.match(/<button[^>]*>([^<]*)</)?.[1])).toEqual(['Voltar', 'Voltar']);
+  });
+
   it('shows what the customer wrote as text, never as HTML', async () => {
     await analyze([ok]);
     expect(show()).toContain('&lt;img src=x onerror=alert(1)&gt;');
