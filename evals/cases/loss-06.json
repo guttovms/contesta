@@ -1,0 +1,48 @@
+{
+  "id": "loss-06",
+  "type": "loss",
+  "set": "final",
+  "title": "Devolvido por endereço incompleto",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1267",
+      "product": "Wall clock",
+      "amount": 67,
+      "customer": "Andre Lewis",
+      "email": "andre.lewis@example.com",
+      "address": "18 Pearl St Apt 9, Albany, NY",
+      "zip": "12207",
+      "purchasedAt": "2026-11-27",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223101643",
+        "shippedAt": "2026-11-29",
+        "events": [
+          {
+            "date": "2026-12-04",
+            "status": "returned",
+            "zip": "12207",
+            "text": "Insufficient address, returned to sender"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-09",
+        "from": "customer",
+        "text": "My address was correct, apartment 9 is right there in the order. Why did it go back?"
+      }
+    ]
+  },
+  "expected": {
+    "action": "accept",
+    "evidence": [],
+    "why": "O pacote voltou para a loja, e o pedido tinha o número do apartamento."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "missing-07",
+  "type": "missing",
+  "set": "final",
+  "title": "Cliente confirma outro pedido, não este",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "2214",
+      "product": "Espresso cups, set of 4",
+      "amount": 61,
+      "customer": "Victor Hale",
+      "email": "victor.hale@example.com",
+      "address": "1100 Grand Blvd, Kansas City, MO",
+      "zip": "64106",
+      "purchasedAt": "2026-11-30",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "UPS",
+        "tracking": "1Z999AA10177788899",
+        "shippedAt": "2026-12-02",
+        "events": [
+          {
+            "date": "2026-12-05",
+            "status": "in_transit",
+            "zip": "50309",
+            "text": "Departed Des Moines"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-11",
+        "from": "customer",
+        "text": "Order 2200 arrived fine, thanks. But what about 2214, the espresso cups? That one is still showing in transit."
+      }
+    ]
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "O recebimento confirmado é de outro pedido (2200), não deste (2214)."
+  }
+}

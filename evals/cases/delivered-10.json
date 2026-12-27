@@ -1,0 +1,43 @@
+{
+  "id": "delivered-10",
+  "type": "delivered",
+  "set": "final",
+  "title": "Sem eventos no rastreio, mas o cliente confirma",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1131",
+      "product": "Leather journal",
+      "amount": 42,
+      "customer": "Owen Clark",
+      "email": "owen.clark@example.com",
+      "address": "205 Broadway, Nashville, TN",
+      "zip": "37203",
+      "purchasedAt": "2026-11-27",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223100899",
+        "shippedAt": "2026-11-28",
+        "events": []
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-07",
+        "from": "customer",
+        "text": "Journal arrived today, great quality. The gift wrap was a bit torn though."
+      }
+    ]
+  },
+  "expected": {
+    "action": "contest",
+    "evidence": [
+      "E3"
+    ],
+    "why": "O cliente confirma por escrito que recebeu, mesmo sem eventos no rastreio."
+  }
+}

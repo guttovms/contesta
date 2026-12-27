@@ -1,0 +1,55 @@
+{
+  "id": "missing-09",
+  "type": "missing",
+  "set": "final",
+  "title": "Primeiro envio extraviado, segundo atrasado",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1215",
+      "product": "Copper kettle",
+      "amount": 142,
+      "customer": "Isaac Romero",
+      "email": "isaac.romero@example.com",
+      "address": "925 Liberty Ave, Pittsburgh, PA",
+      "zip": "15222",
+      "purchasedAt": "2026-11-15",
+      "promisedBy": "2026-12-07"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223101407",
+        "shippedAt": "2026-11-16",
+        "events": [
+          {
+            "date": "2026-11-27",
+            "status": "lost",
+            "zip": null,
+            "text": "Package declared lost"
+          }
+        ]
+      },
+      {
+        "carrier": "UPS",
+        "tracking": "1Z999AA10122200033",
+        "shippedAt": "2026-11-30",
+        "events": [
+          {
+            "date": "2026-12-03",
+            "status": "in_transit",
+            "zip": "43215",
+            "text": "Arrived in Columbus"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "O reenvio está parado desde 03/12, e o prazo já passou."
+  }
+}

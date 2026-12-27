@@ -1,0 +1,45 @@
+{
+  "id": "loss-09",
+  "type": "loss",
+  "set": "final",
+  "title": "Extraviado, com reembolso parcial",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1288",
+      "product": "Enamel saucepan",
+      "amount": 76,
+      "customer": "Lydia Grant",
+      "email": "lydia.grant@example.com",
+      "address": "210 Mills Ave, El Paso, TX",
+      "zip": "79901",
+      "purchasedAt": "2026-11-24",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "FedEx",
+        "tracking": "770123458860",
+        "shippedAt": "2026-11-26",
+        "events": [
+          {
+            "date": "2026-12-07",
+            "status": "lost",
+            "zip": null,
+            "text": "Shipment lost"
+          }
+        ]
+      }
+    ],
+    "refund": {
+      "date": "2026-12-09",
+      "amount": 20
+    },
+    "messages": []
+  },
+  "expected": {
+    "action": "accept",
+    "evidence": [],
+    "why": "O pacote se perdeu, e o reembolso de US$ 20 não cobre os US$ 76."
+  }
+}

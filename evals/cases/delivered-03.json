@@ -1,0 +1,45 @@
+{
+  "id": "delivered-03",
+  "type": "delivered",
+  "set": "tuning",
+  "title": "Em trânsito, dentro do prazo prometido",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1063",
+      "product": "Walnut cutting board",
+      "amount": 72,
+      "customer": "Priya Nair",
+      "email": "priya.nair@example.com",
+      "address": "915 Pike St, Seattle, WA",
+      "zip": "98101",
+      "purchasedAt": "2026-12-08",
+      "promisedBy": "2026-12-20"
+    },
+    "shipments": [
+      {
+        "carrier": "FedEx",
+        "tracking": "770123456789",
+        "shippedAt": "2026-12-10",
+        "events": [
+          {
+            "date": "2026-12-13",
+            "status": "in_transit",
+            "zip": "83702",
+            "text": "Arrived at Boise hub"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "contest",
+    "evidence": [
+      "E1",
+      "E2"
+    ],
+    "why": "O pacote está a caminho, e a data prometida (20/12) ainda não passou."
+  }
+}

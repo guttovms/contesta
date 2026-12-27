@@ -1,0 +1,42 @@
+{
+  "id": "missing-01",
+  "type": "missing",
+  "set": "tuning",
+  "title": "Em trânsito e atrasado, sem mensagens",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1140",
+      "product": "Silicone baking mats",
+      "amount": 27.5,
+      "customer": "Grace Kim",
+      "email": "grace.kim@example.com",
+      "address": "150 High St, Columbus, OH",
+      "zip": "43215",
+      "purchasedAt": "2026-11-28",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223101001",
+        "shippedAt": "2026-11-30",
+        "events": [
+          {
+            "date": "2026-12-04",
+            "status": "in_transit",
+            "zip": "44113",
+            "text": "Arrived at Cleveland facility"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "O prazo passou e o rastreio parou. Falta saber da transportadora onde está o pacote."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "delivered-06",
+  "type": "delivered",
+  "set": "final",
+  "title": "Cliente achou a caixa e cancelou a disputa",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1090",
+      "product": "Cast iron teapot",
+      "amount": 95,
+      "customer": "Hannah Cole",
+      "email": "hannah.cole@example.com",
+      "address": "19 Beacon St, Boston, MA",
+      "zip": "02116",
+      "purchasedAt": "2026-11-28",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223100523",
+        "shippedAt": "2026-11-30",
+        "events": [
+          {
+            "date": "2026-12-04",
+            "status": "in_transit",
+            "zip": "01152",
+            "text": "Processed in Springfield"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-14",
+        "from": "customer",
+        "text": "So sorry about this. My husband had put the box in the garage and didn't tell me. I already called my bank and asked them to cancel the dispute."
+      }
+    ]
+  },
+  "expected": {
+    "action": "contest",
+    "evidence": [
+      "E3"
+    ],
+    "why": "O cliente diz por escrito que tem o produto e que pediu ao banco para cancelar a disputa."
+  }
+}

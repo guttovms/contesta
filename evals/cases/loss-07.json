@@ -1,0 +1,55 @@
+{
+  "id": "loss-07",
+  "type": "loss",
+  "set": "final",
+  "title": "Dois envios, ambos extraviados",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1273",
+      "product": "Glass water bottle",
+      "amount": 34,
+      "customer": "Monica Reyes",
+      "email": "monica.reyes@example.com",
+      "address": "300 Court Ave, Des Moines, IA",
+      "zip": "50309",
+      "purchasedAt": "2026-11-10",
+      "promisedBy": "2026-12-01"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223101759",
+        "shippedAt": "2026-11-11",
+        "events": [
+          {
+            "date": "2026-11-22",
+            "status": "lost",
+            "zip": null,
+            "text": "Package declared lost"
+          }
+        ]
+      },
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223101766",
+        "shippedAt": "2026-11-24",
+        "events": [
+          {
+            "date": "2026-12-08",
+            "status": "lost",
+            "zip": null,
+            "text": "Package declared lost"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": []
+  },
+  "expected": {
+    "action": "accept",
+    "evidence": [],
+    "why": "O reenvio também se perdeu."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "missing-08",
+  "type": "missing",
+  "set": "final",
+  "title": "Entregue em outro CEP, e o cliente reclama",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1201",
+      "product": "Running belt",
+      "amount": 29,
+      "customer": "Megan Shaw",
+      "email": "megan.shaw@example.com",
+      "address": "36 State St, Salt Lake City, UT",
+      "zip": "84101",
+      "purchasedAt": "2026-12-01",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "USPS",
+        "tracking": "9400111899223101391",
+        "shippedAt": "2026-12-02",
+        "events": [
+          {
+            "date": "2026-12-07",
+            "status": "delivered",
+            "zip": "89501",
+            "text": "Delivered, in/at mailbox"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-08",
+        "from": "customer",
+        "text": "The tracking says delivered in RENO. I live in Salt Lake City. So delivered to who exactly?"
+      }
+    ]
+  },
+  "expected": {
+    "action": "gather",
+    "evidence": [],
+    "why": "A entrega foi em outro estado. Falta prova de entrega no endereço do pedido."
+  }
+}

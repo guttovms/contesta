@@ -1,0 +1,61 @@
+{
+  "id": "delivered-09",
+  "type": "delivered",
+  "set": "final",
+  "title": "Cliente perguntou onde estava e depois achou",
+  "input": {
+    "today": "2026-12-15",
+    "order": {
+      "id": "1125",
+      "product": "Bamboo planter",
+      "amount": 58,
+      "customer": "Sofia Marin",
+      "email": "sofia.marin@example.com",
+      "address": "310 Washington St, Phoenix, AZ",
+      "zip": "85004",
+      "purchasedAt": "2026-12-01",
+      "promisedBy": "2026-12-12"
+    },
+    "shipments": [
+      {
+        "carrier": "UPS",
+        "tracking": "1Z999AA10155501234",
+        "shippedAt": "2026-12-02",
+        "events": [
+          {
+            "date": "2026-12-09",
+            "status": "delivered",
+            "zip": "85004",
+            "text": "Left at side door"
+          }
+        ]
+      }
+    ],
+    "refund": null,
+    "messages": [
+      {
+        "date": "2026-12-09",
+        "from": "customer",
+        "text": "it says delivered but nothing here??"
+      },
+      {
+        "date": "2026-12-10",
+        "from": "store",
+        "text": "Hi Sofia, the driver noted the side door. Could you take a look there?"
+      },
+      {
+        "date": "2026-12-10",
+        "from": "customer",
+        "text": "omg found it, it was behind the big pot. thank you!"
+      }
+    ]
+  },
+  "expected": {
+    "action": "contest",
+    "evidence": [
+      "E2",
+      "E5"
+    ],
+    "why": "O rastreio mostra a entrega, e o cliente confirma depois de procurar."
+  }
+}
