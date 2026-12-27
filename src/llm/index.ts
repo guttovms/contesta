@@ -30,10 +30,10 @@ const json = (text: string): unknown => {
 
 export type Runner = (args: string[], input: string) => Promise<string>;
 
-const PAID_CREDENTIALS = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX', 'CLAUDE_CODE_USE_FOUNDRY'];
+const BEFORE_THE_PLAN = /^(ANTHROPIC_|CLAUDE_CODE_USE_)/;
 
 export const planEnv = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv =>
-  Object.fromEntries(Object.entries(env).filter(([name]) => !PAID_CREDENTIALS.includes(name))) as NodeJS.ProcessEnv;
+  Object.fromEntries(Object.entries(env).filter(([name]) => !BEFORE_THE_PLAN.test(name))) as NodeJS.ProcessEnv;
 
 const runClaude: Runner = (args, input) =>
   new Promise((resolve, reject) => {
@@ -53,6 +53,11 @@ const runClaude: Runner = (args, input) =>
   });
 
 const text = (messages: Message[], role: Message['role']) => messages.filter((m) => m.role === role).map((m) => m.content).join('\n\n');
+
+type ClaudeOutput = { is_error?: boolean; subtype?: string; api_error_status?: number | null; result?: string; structured_output?: unknown };
+
+const isPassing = ({ subtype, api_error_status: status, result }: ClaudeOutput) =>
+  subtype === 'error_during_execution' || (status ? status >= 500 : !!result?.startsWith('API Error:'));
 
 export function claudeCode(model: string, run: Runner = runClaude): Llm {
   return async (schema, messages) => {
@@ -74,10 +79,10 @@ export function claudeCode(model: string, run: Runner = runClaude): Llm {
       '--json-schema', JSON.stringify(jsonSchema),
     ];
     const output = await run(args, text(messages, 'user')).finally(() => rm(dir, { recursive: true, force: true }));
-    const body = json(output) as { is_error?: boolean; subtype?: string; result?: string; structured_output?: unknown } | undefined;
+    const body = json(output) as ClaudeOutput | undefined;
     if (!body) throw new Error(`Claude Code: resposta ilegível: ${output.slice(0, 300)}`);
     if (body.subtype === 'error_max_structured_output_retries') throw new InvalidOutputError('Claude Code: resposta fora do formato');
-    if (body.is_error) throw new ProviderError(`Claude Code: ${body.result}`);
+    if (body.is_error) throw new (isPassing(body) ? Error : ProviderError)(`Claude Code: ${body.result ?? body.subtype}`);
     return parse(schema, body.structured_output);
   };
 }

@@ -32,9 +32,23 @@ describe('claudeCode', () => {
     await expect(claudeCode('m', async () => '{"is_error": true, "result": "limit"}')(schema, messages)).rejects.toThrow(new ProviderError('Claude Code: limit'));
   });
 
-  it('hides every credential that would be used before the plan', () => {
-    const env = { PATH: '/bin', ANTHROPIC_API_KEY: 'k', ANTHROPIC_AUTH_TOKEN: 't', CLAUDE_CODE_USE_BEDROCK: '1', CLAUDE_CODE_USE_VERTEX: '1', CLAUDE_CODE_USE_FOUNDRY: '1' };
-    expect(planEnv(env as unknown as NodeJS.ProcessEnv)).toEqual({ PATH: '/bin' });
+  it.each([
+    ['{"is_error": true, "api_error_status": 529, "result": "Overloaded"}', false],
+    ['{"is_error": true, "subtype": "error_during_execution"}', false],
+    ['{"is_error": true, "api_error_status": null, "result": "API Error: Connection refused"}', false],
+    ['{"is_error": true, "api_error_status": 401, "result": "Invalid API key"}', true],
+    ['{"is_error": true, "api_error_status": 429, "result": "API Error: limit"}', true],
+    ['{"is_error": true, "api_error_status": null, "result": "Not logged in"}', true],
+  ])('tells an account problem from a passing failure: %s', async (output, account) => {
+    const error = await claudeCode('m', async () => output)(schema, messages).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error instanceof ProviderError).toBe(account);
+  });
+
+  it('hides everything that would be used before the plan', () => {
+    const paid = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_MANTLE', 'CLAUDE_CODE_USE_ANTHROPIC_AWS'];
+    const env = { PATH: '/bin', CLAUDE_CODE_OAUTH_TOKEN: 'plan', ...Object.fromEntries(paid.map((name) => [name, 'x'])) };
+    expect(planEnv(env as unknown as NodeJS.ProcessEnv)).toEqual({ PATH: '/bin', CLAUDE_CODE_OAUTH_TOKEN: 'plan' });
   });
 });
 
