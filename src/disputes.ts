@@ -65,3 +65,35 @@ export async function analyzeDispute(db: Db, id: string, llm: Llm) {
     record(db, id, 'analysis_failed', { status: 'error', error: message(error) }, message(error));
   }
 }
+
+export type Bank = {
+  alreadySent: (disputeId: string) => Promise<boolean>;
+  send: (disputeId: string, file: OrderFile, defense: string) => Promise<void>;
+};
+
+function checkDeadline(dueBy: string | null) {
+  if (dueBy && new Date(dueBy) <= new Date()) throw new Error(`o prazo venceu em ${dueBy}`);
+}
+
+export function approveDispute(db: Db, id: string) {
+  const { status, claims, dueBy } = readDispute(db, id);
+  if (status !== 'ready') throw new Error(`disputa ${id} está em "${status}" e não pode ser aprovada`);
+  if (!claims.some((c) => c.status === 'ok')) throw new Error('nenhuma afirmação foi aprovada pela verificação');
+  checkDeadline(dueBy);
+  record(db, id, 'approved', { status: 'approved' });
+}
+
+export async function sendDispute(db: Db, id: string, bank: Bank) {
+  const { status, file, claims, dueBy } = readDispute(db, id);
+  if (status !== 'approved' || !file) throw new Error(`disputa ${id} está em "${status}" e não pode ser enviada`);
+  try {
+    if (!(await bank.alreadySent(id))) {
+      checkDeadline(dueBy);
+      await bank.send(id, file, claims.filter((c) => c.status === 'ok').map((c) => c.text).join('\n\n'));
+    }
+  } catch (error) {
+    record(db, id, 'send_failed', { error: message(error) }, message(error));
+    throw error;
+  }
+  record(db, id, 'sent', { status: 'sent', error: null });
+}

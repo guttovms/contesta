@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Db, openDb } from '../src/db/index.ts';
-import { analyzeDispute, type IncomingDispute, readDispute, receiveDispute, saveOrder } from '../src/disputes.ts';
+import { analyzeDispute, approveDispute, type Bank, type IncomingDispute, readDispute, receiveDispute, saveOrder, sendDispute } from '../src/disputes.ts';
 import { type Llm, ProviderError } from '../src/llm/index.ts';
 import { defenseSchema } from '../src/llm/prompts.ts';
 import { input, shipment } from './fixtures.ts';
@@ -64,5 +64,57 @@ describe('analyzeDispute', () => {
   it('refuses a dispute without an order', async () => {
     receiveDispute(db, incoming({ orderId: null }));
     await expect(analyzeDispute(db, 'du_1', good)).rejects.toThrow('não tem pedido');
+  });
+});
+
+const bank = (over: Partial<Bank> = {}) => ({ alreadySent: vi.fn(async () => false), send: vi.fn(async () => {}), ...over });
+
+describe('approveDispute', () => {
+  it('needs an analysis, a verified claim and time left', async () => {
+    receiveDispute(db, incoming());
+    expect(() => approveDispute(db, 'du_1')).toThrow('não pode ser aprovada');
+    await analyzeDispute(db, 'du_1', writes(claim('Signed by Jane.', 'signed')));
+    expect(() => approveDispute(db, 'du_1')).toThrow('nenhuma afirmação');
+
+    receiveDispute(db, incoming({ id: 'du_2', dueBy: '2020-01-01T00:00:00.000Z' }));
+    await analyzeDispute(db, 'du_2', good);
+    expect(() => approveDispute(db, 'du_2')).toThrow('o prazo venceu');
+  });
+});
+
+describe('sendDispute', () => {
+  const approved = async () => {
+    receiveDispute(db, incoming());
+    await analyzeDispute(db, 'du_1', good);
+    approveDispute(db, 'du_1');
+  };
+
+  it('never sends before the approval', async () => {
+    receiveDispute(db, incoming());
+    await analyzeDispute(db, 'du_1', good);
+    const stripe = bank();
+    await expect(sendDispute(db, 'du_1', stripe)).rejects.toThrow('não pode ser enviada');
+    expect(stripe.send).not.toHaveBeenCalled();
+  });
+
+  it('sends only the verified claims, once', async () => {
+    await approved();
+    const stripe = bank();
+    await sendDispute(db, 'du_1', stripe);
+    expect(stripe.send).toHaveBeenCalledExactlyOnceWith('du_1', file, 'Delivered on 2026-12-09.');
+    expect(readDispute(db, 'du_1').status).toBe('sent');
+    await expect(sendDispute(db, 'du_1', stripe)).rejects.toThrow('não pode ser enviada');
+    await expect(analyzeDispute(db, 'du_1', good)).rejects.toThrow('não pode ser analisada');
+  });
+
+  it('stays approved after a failure and does not send twice when Stripe already has it', async () => {
+    await approved();
+    await expect(sendDispute(db, 'du_1', bank({ send: async () => Promise.reject(new Error('rede')) }))).rejects.toThrow('rede');
+    expect(readDispute(db, 'du_1')).toMatchObject({ status: 'approved', error: 'rede' });
+    const stripe = bank({ alreadySent: async () => true });
+    await sendDispute(db, 'du_1', stripe);
+    expect(stripe.send).not.toHaveBeenCalled();
+    expect(readDispute(db, 'du_1')).toMatchObject({ status: 'sent', error: null });
+    expect(events()).toEqual(['received', 'analysis_started', 'analyzed', 'approved', 'send_failed', 'sent']);
   });
 });
